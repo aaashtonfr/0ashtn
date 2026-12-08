@@ -263,7 +263,8 @@ input[type=range] { accent-color: #fff; }
 .am input[type=range] { accent-color: var(--am); }
 .am-toast { position: absolute; left: 50%; bottom: 94px; padding: 8px 18px; border-radius: 999px; background: rgba(44,44,48,0.97); font-size: 13px; opacity: 0; pointer-events: none; transform: translate(-50%, 16px); transition: opacity 0.25s ease, transform 0.35s var(--ease); z-index: 3; }
 .am-toast.show { opacity: 1; transform: translate(-50%, 0); }
-.sc-frame { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; border: 0; }
+#scHost { position: absolute; left: -9999px; top: 0; width: 200px; height: 200px; overflow: hidden; pointer-events: none; }
+#scHost iframe { width: 200px; height: 200px; border: 0; }
 
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .set-label { font-size: 14px; }
@@ -281,7 +282,6 @@ input[type=range] { accent-color: #fff; }
 #app.no-anim *, #app.no-anim *::before, #app.no-anim *::after { animation: none !important; transition: none !important; }
 #app.hide-labels .task-btn { font-size: 0; padding: 10px 16px 14px 16px; }
 </style>
-<script src="https://w.soundcloud.com/player/api.js"></script>
 </head>
 <body>
 <div id="app">
@@ -365,6 +365,7 @@ input[type=range] { accent-color: #fff; }
                     <div class="set-row"><div class="set-label">24-hour clock</div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="is24" /><span class="slider"></span></label></div></div>
                     <div class="set-row"><div class="set-label">Show seconds</div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="secs" /><span class="slider"></span></label></div></div>
                     <div class="set-row"><div class="set-label">Open links in the in-page browser</div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="inPageSet" /><span class="slider"></span></label></div></div>
+                    <div class="set-row"><div class="set-label">YouTube API key<small>Optional. Free from Google, makes music search more reliable</small></div><div class="set-ctrl"><input type="text" class="set-input" id="ytKeyInput" placeholder="Paste key" autocomplete="off" spellcheck="false" /></div></div>
                     <div class="set-row"><div class="set-label">Anti-close<small>Asks before leaving, closing or redirecting this tab</small></div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="antiClose" /><span class="slider"></span></label></div></div>
                     <div class="set-row"><div class="set-label">Reset settings<small>Puts everything back to default</small></div><div class="set-ctrl"><button class="b-btn" id="resetBtn">Reset</button></div></div>
                 </div>
@@ -424,7 +425,7 @@ input[type=range] { accent-color: #fff; }
     <div class="view" id="view-music">
         <div class="am">
             <div class="am-side">
-                <div class="am-search"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-search"/></svg><input type="text" id="amSearch" placeholder="Search saved or paste a link" /></div>
+                <div class="am-search"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-search"/></svg><input type="text" id="amSearch" placeholder="Search YouTube Music or paste a link" /></div>
                 <div class="am-nav active" data-page="now"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-now"/></svg><span>Listen Now</span></div>
                 <div class="am-nav" data-page="library"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-list"/></svg><span>Library</span></div>
                 <div class="am-nav" data-page="queue"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-queue"/></svg><span>Queue</span></div>
@@ -433,9 +434,9 @@ input[type=range] { accent-color: #fff; }
                 <div class="am-page active" id="amPage-now">
                     <h2 class="am-title">Listen Now</h2>
                     <div class="am-hero" id="amHero">
-                        <div class="am-hero-title">Bring your music in from SoundCloud</div>
-                        <div class="am-hero-sub">Paste a SoundCloud track or playlist link in the box on the left to play right away, or search through your saved/recent tracks.</div>
-                        <button class="b-btn" id="amOpenSC"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-ext"/></svg>Open SoundCloud</button>
+                        <div class="am-hero-title">Search any song on YouTube Music</div>
+                        <div class="am-hero-sub">Type a song or artist in the box on the left and hit enter, or paste a YouTube or YouTube Music link to play it right away. No login needed.</div>
+                        <button class="b-btn" id="amOpenSC"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-search"/></svg>Search songs</button>
                     </div>
                     <div id="amRecentWrap"><div class="am-h">Recently Played</div><div class="am-row" id="amRecent"></div></div>
                     <div id="amLibWrap"><div class="am-h">Your Library</div><div class="am-row" id="amLibRow"></div></div>
@@ -450,10 +451,9 @@ input[type=range] { accent-color: #fff; }
                     <div class="am-ctrls"><button class="am-ib" id="amPrev"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-prev"/></svg></button><button class="am-ib am-play" id="amPlay"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use id="amPlayUse" href="#i-play"/></svg></button><button class="am-ib" id="amNext"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-next"/></svg></button></div>
                     <div class="am-prog"><span class="am-time" id="amCur">0:00</span><input type="range" id="amSeek" min="0" max="1000" value="0" /><span class="am-time" id="amDur">0:00</span></div>
                 </div>
-                <div class="am-right"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-vol"/></svg><input type="range" id="amVol" min="0" max="100" value="80" /><button class="am-ib" id="amExt" title="Open on SoundCloud"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-ext"/></svg></button></div>
+                <div class="am-right"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-vol"/></svg><input type="range" id="amVol" min="0" max="100" value="80" /><button class="am-ib" id="amExt" title="Open on YouTube"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-ext"/></svg></button></div>
             </div>
             <div class="am-toast" id="amToast"></div>
-            <div id="scHost"></div>
         </div>
     </div>
 
@@ -480,6 +480,8 @@ input[type=range] { accent-color: #fff; }
         </div>
     </div>
 
+    <div id="scHost"></div>
+
     <div class="taskbar">
         <div class="task-btn active" data-view="home"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-home"/></svg>Home</div>
         <div class="task-btn" data-view="games"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-games"/></svg>Games</div>
@@ -500,7 +502,7 @@ window.addEventListener('resize', fitApp);
 fitApp();
 
 var SETTINGS_KEY = 'ashton_settings';
-var settings = { theme: 0, c1: '#1f1c2c', c2: '#24243e', ui: 100, anim: true, labels: true, name: '@aaashtonfr', is24: true, secs: true, engine: 'google', inPage: true, antiClose: true, cloakIdx: 0, customTitle: '' };
+var settings = { theme: 0, c1: '#1f1c2c', c2: '#24243e', ui: 100, anim: true, labels: true, name: '@aaashtonfr', is24: true, secs: true, engine: 'google', inPage: true, antiClose: true, ytKey: '', cloakIdx: 0, customTitle: '' };
 (function () {
     try { var saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); for (var key in saved) settings[key] = saved[key]; } catch (e) {}
 })();
@@ -885,13 +887,14 @@ GAMES.forEach(function (g) {
 });
 $('gamesEmpty').style.display = GAMES.length ? 'none' : 'block';
 
-// Music: Apple Music style UI + SoundCloud Widget + oEmbed Metadata & Instant Playback
-var LIB_KEY = 'ashton_library';
-var library = [], recents = [], queue = [], qi = -1, widget = null;
-var curMs = 0, seeking = false, volume = 80, toastTimer = null;
+// Music: Apple Music style UI + YouTube Music (YouTube player for playback, no login needed)
+var LIB_KEY = 'ashton_library_yt';
+var library = [], recents = [], queue = [], qi = -1;
+var player = null, ytReady = false, ytLoading = false, ytCbs = [], readyCbs = [];
+var curMs = 0, seeking = false, volume = 80, toastTimer = null, pollTimer = null, errStreak = 0, searchToken = 0;
 try {
-    library = JSON.parse(localStorage.getItem(LIB_KEY) || '[]');
-    recents = JSON.parse(localStorage.getItem(LIB_KEY + '_recent') || '[]');
+    library = JSON.parse(localStorage.getItem(LIB_KEY) || '[]').filter(function (t) { return t && t.id; });
+    recents = JSON.parse(localStorage.getItem(LIB_KEY + '_recent') || '[]').filter(function (t) { return t && t.id; });
 } catch (e) {}
 function saveLib() {
     try { localStorage.setItem(LIB_KEY, JSON.stringify(library)); localStorage.setItem(LIB_KEY + '_recent', JSON.stringify(recents)); } catch (e) {}
@@ -901,24 +904,25 @@ function toast(msg) {
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200);
 }
 function fmt(ms) {
     if (!ms) return '0:00';
     var t = Math.floor(ms / 1000), m = Math.floor(t / 60), sec = t % 60;
     return m + ':' + (sec < 10 ? '0' : '') + sec;
 }
-function toTrack(snd) {
-    var art = snd.artwork_url || (snd.user && snd.user.avatar_url) || '';
-    return { url: snd.permalink_url, title: snd.title, artist: snd.user ? snd.user.username : '', art: art.replace('-large', '-t300x300'), dur: snd.duration || 0 };
+function ytUrl(id) { return 'https://music.youtube.com/watch?v=' + id; }
+function ytThumb(id) { return 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg'; }
+function makeTrack(id, title, artist, durSec) {
+    return { id: id, url: ytUrl(id), title: title || 'YouTube video', artist: artist || 'YouTube', art: ytThumb(id), dur: durSec > 0 ? Math.round(durSec * 1000) : 0 };
 }
-function fallbackTrackFromUrl(rawUrl) {
-    var clean = rawUrl.split('?')[0].replace(/\/+$/, '');
-    var parts = clean.split('/').filter(Boolean);
-    var slug = parts.length ? parts[parts.length - 1].replace(/[-_]+/g, ' ') : 'SoundCloud Track';
-    var artist = parts.length >= 2 ? parts[parts.length - 2].replace(/[-_]+/g, ' ') : 'SoundCloud';
-    var title = slug.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-    return { url: clean, title: title, artist: artist, art: '', dur: 0 };
+function parseYouTubeId(raw) {
+    if (!/youtube\.com|youtu\.be/i.test(raw)) return null;
+    var m = raw.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|shorts\/|live\/|v\/)|[?&]v=)([\w-]{11})/i);
+    return m ? m[1] : null;
+}
+function decodeHtml(s) {
+    try { return new DOMParser().parseFromString(s || '', 'text/html').documentElement.textContent; } catch (e) { return s || ''; }
 }
 function card(t, list, i) {
     var c = el('div', 'am-card'), art = el('div', 'am-art'), badge = el('div', 'am-playbadge');
@@ -931,8 +935,8 @@ function card(t, list, i) {
     c.addEventListener('click', function () { playFrom(list, i); });
     return c;
 }
-function rowItem(t, list, i, removable) {
-    var r = el('div', 'am-ri' + (queue[qi] && queue[qi].url === t.url ? ' active' : ''));
+function rowItem(t, list, i, removable, addable) {
+    var r = el('div', 'am-ri' + (queue[qi] && queue[qi].id === t.id ? ' active' : ''));
     var art = el('div', 'am-ria'), tx = el('div', 'am-rit');
     if (t.art) art.style.backgroundImage = 'url("' + t.art + '")';
     tx.appendChild(el('div', 'am-rt', t.title));
@@ -943,8 +947,14 @@ function rowItem(t, list, i, removable) {
     if (removable) {
         var x = el('span', 'am-rm');
         x.appendChild(icon('close'));
-        x.addEventListener('click', function (e) { e.stopPropagation(); library = library.filter(function (l) { return l.url !== t.url; }); saveLib(); renderAll(); });
+        x.addEventListener('click', function (e) { e.stopPropagation(); library = library.filter(function (l) { return l.id !== t.id; }); saveLib(); renderAll(); });
         r.appendChild(x);
+    } else if (addable) {
+        var a = el('span', 'am-rm');
+        a.title = 'Save to library';
+        a.appendChild(icon('plus'));
+        a.addEventListener('click', function (e) { e.stopPropagation(); upsertTrack(t); toast('Saved to your library'); });
+        r.appendChild(a);
     }
     r.addEventListener('click', function () { playFrom(list, i); });
     return r;
@@ -982,42 +992,122 @@ function setNow() {
     renderAll();
 }
 function noteRecent(t) {
-    recents = recents.filter(function (r) { return r.url !== t.url; });
+    recents = recents.filter(function (r) { return r.id !== t.id; });
     recents.unshift(t);
     recents = recents.slice(0, 12);
     saveLib();
     renderAll();
 }
-function setupWidget() {
-    var E = SC.Widget.Events;
-    [E.PLAY, E.PAUSE, E.FINISH, E.PLAY_PROGRESS].forEach(function (ev) { widget.unbind(ev); });
-    widget.bind(E.PLAY, function () { setPlaying(true); });
-    widget.bind(E.PAUSE, function () { setPlaying(false); });
-    widget.bind(E.FINISH, function () { setPlaying(false); playIndex(qi + 1); });
-    widget.bind(E.PLAY_PROGRESS, function (d) {
-        curMs = d.currentPosition;
-        if (queue[qi] && !queue[qi].dur && widget.getDuration) {
-            widget.getDuration(function (ms) {
-                if (ms && queue[qi]) { queue[qi].dur = ms; saveLib(); }
-            });
+// keeps a track's details the same in the library, recents and queue
+function syncTrack(patch) {
+    [library, recents, queue].forEach(function (arr) {
+        arr.forEach(function (x, k) { if (x.id === patch.id) arr[k] = Object.assign({}, x, patch); });
+    });
+    saveLib();
+}
+function upsertTrack(track) {
+    var existing = library.find(function (l) { return l.id === track.id; });
+    if (!existing) library.push(track);
+    else {
+        if (track.title && track.title !== 'YouTube video') existing.title = track.title;
+        if (track.artist && track.artist !== 'YouTube') existing.artist = track.artist;
+        if (track.art) existing.art = track.art;
+        if (track.dur) existing.dur = track.dur;
+    }
+    saveLib();
+    renderAll();
+}
+
+// ---------- YouTube player (official IFrame API, no account needed) ----------
+function loadYTApi(cb) {
+    if (window.YT && YT.Player) { cb(); return; }
+    ytCbs.push(cb);
+    if (ytLoading) return;
+    ytLoading = true;
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+        if (typeof prev === 'function') { try { prev(); } catch (e) {} }
+        ytCbs.splice(0).forEach(function (f) { f(); });
+    };
+    var s = el('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = function () { ytLoading = false; ytCbs = []; toast('The YouTube player could not load'); };
+    document.head.appendChild(s);
+}
+function ensurePlayer(cb) {
+    if (player && ytReady) { cb(); return; }
+    readyCbs.push(cb);
+    if (player) return;
+    loadYTApi(function () {
+        if (player) return;
+        var host = $('scHost');
+        host.textContent = '';
+        var d = el('div');
+        d.id = 'ytPlayer';
+        host.appendChild(d);
+        var vars = { autoplay: 1, controls: 0, playsinline: 1, rel: 0, disablekb: 1, fs: 0, iv_load_policy: 3 };
+        if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+        player = new YT.Player('ytPlayer', {
+            width: '200', height: '200', playerVars: vars,
+            events: {
+                onReady: function () {
+                    ytReady = true;
+                    try { player.setVolume(volume); } catch (e) {}
+                    readyCbs.splice(0).forEach(function (f) { f(); });
+                },
+                onStateChange: onPlayerState,
+                onError: onPlayerError
+            }
+        });
+        clearInterval(pollTimer);
+        pollTimer = setInterval(pollPlayer, 400);
+    });
+}
+function onPlayerState(e) {
+    var s = e.data;
+    if (s === 1) {
+        setPlaying(true);
+        errStreak = 0;
+        try {
+            var vd = player.getVideoData ? player.getVideoData() : null, t = queue[qi];
+            if (vd && t && vd.video_id === t.id) {
+                var patch = { id: t.id };
+                if (vd.title && (t.title === 'YouTube video' || !t.title)) patch.title = vd.title;
+                if (vd.author && (t.artist === 'YouTube' || !t.artist)) patch.artist = vd.author.replace(/ - Topic$/, '');
+                if (Object.keys(patch).length > 1) { syncTrack(patch); setNow(); }
+            }
+        } catch (err) {}
+    } else if (s === 2) {
+        setPlaying(false);
+    } else if (s === 0) {
+        setPlaying(false);
+        if (queue.length > 1) playIndex(qi + 1);
+    }
+}
+function onPlayerError(e) {
+    setPlaying(false);
+    var t = queue[qi], code = e && e.data;
+    errStreak++;
+    if (code === 153) { toast('YouTube will not play from a page opened straight from your computer. Open the site from a link instead.'); return; }
+    if (queue.length > 1 && errStreak < queue.length) {
+        toast('Cannot play "' + (t ? t.title : 'that song') + '" here, skipping');
+        playIndex(qi + 1);
+    } else {
+        toast('That song cannot be played here. Try a different version of it.');
+    }
+}
+function pollPlayer() {
+    if (!player || !ytReady || !player.getPlayerState) return;
+    try {
+        if (player.getPlayerState() !== 1) return;
+        curMs = player.getCurrentTime() * 1000;
+        var t = queue[qi];
+        if (t && !t.dur) {
+            var d = player.getDuration();
+            if (d > 0) { syncTrack({ id: t.id, dur: Math.round(d * 1000) }); }
         }
         updateProg();
-    });
-    widget.setVolume(volume);
-}
-function withWidget(url, auto, cb) {
-    if (!window.SC || !SC.Widget) { toast('The SoundCloud player could not load'); return; }
-    var opts = 'auto_play=' + auto + '&show_artwork=false&hide_related=true&show_comments=false&visual=false';
-    if (!widget) {
-        var f = el('iframe', 'sc-frame');
-        f.setAttribute('allow', 'autoplay');
-        f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url) + '&' + opts;
-        $('scHost').appendChild(f);
-        widget = SC.Widget(f);
-        widget.bind(SC.Widget.Events.READY, function () { widget.unbind(SC.Widget.Events.READY); setupWidget(); if (cb) cb(); });
-    } else {
-        widget.load(url, { auto_play: auto, show_artwork: false, hide_related: true, show_comments: false, visual: false, callback: function () { setupWidget(); if (cb) cb(); } });
-    }
+    } catch (e) {}
 }
 function playIndex(i) {
     if (!queue.length) return;
@@ -1025,67 +1115,154 @@ function playIndex(i) {
     var t = queue[qi];
     setNow();
     noteRecent(t);
-    withWidget(t.url, true, function () { widget.play(); });
-}
-function playFrom(list, i) { queue = list.slice(); playIndex(i); }
-
-function upsertTrack(track) {
-    var existing = library.find(function (l) { return l.url === track.url; });
-    if (!existing) library.push(track);
-    else {
-        if (track.title && track.title !== 'Soundcloud Track') existing.title = track.title;
-        if (track.artist && track.artist !== 'Soundcloud') existing.artist = track.artist;
-        if (track.art) existing.art = track.art;
-        if (track.dur) existing.dur = track.dur;
-    }
-    recents = recents.map(function (r) {
-        return r.url === track.url ? Object.assign({}, r, existing || track) : r;
+    ensurePlayer(function () {
+        var cur = queue[qi];
+        if (!cur) return;
+        try { player.loadVideoById(cur.id); player.setVolume(volume); } catch (e) {}
     });
-    saveLib();
-    renderAll();
 }
-
-function hydrateOembed(fullUrl) {
-    var oembedUrl = 'https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(fullUrl);
-    fetch(oembedUrl).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
-        if (!data) return;
-        var updated = {
-            url: fullUrl,
-            title: data.title || undefined,
-            artist: data.author_name || undefined,
-            art: data.thumbnail_url ? data.thumbnail_url.replace('-large', '-t300x300') : undefined
-        };
-        upsertTrack(updated);
-        if (queue[qi] && queue[qi].url === fullUrl) {
-            queue[qi] = Object.assign({}, queue[qi], updated);
-            setNow();
-        }
-    }).catch(function () {});
-}
+function playFrom(list, i) { queue = list.slice(); errStreak = 0; playIndex(i); }
 
 function addByUrl(rawUrl) {
-    var fullUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : 'https://' + rawUrl;
-    var instant = fallbackTrackFromUrl(fullUrl);
-    upsertTrack(instant);
-    queue = [instant];
+    var id = parseYouTubeId(rawUrl);
+    if (!id) { toast('That does not look like a YouTube or YouTube Music link'); return; }
+    var track = makeTrack(id, 'YouTube video', 'YouTube', 0);
+    upsertTrack(track);
+    queue = [track];
     qi = 0;
+    errStreak = 0;
     setNow();
-    noteRecent(instant);
-    withWidget(fullUrl, true, function () {
-        widget.play();
-        widget.getCurrentSound(function (snd) {
-            if (!snd) return;
-            var meta = toTrack(snd);
-            if (!meta.url) meta.url = fullUrl;
-            upsertTrack(meta);
-            if (queue[qi] && queue[qi].url === fullUrl) {
-                queue[qi] = Object.assign({}, queue[qi], meta);
-                setNow();
-            }
+    noteRecent(track);
+    ensurePlayer(function () { try { player.loadVideoById(id); player.setVolume(volume); } catch (e) {} });
+    toast('Playing your link');
+    // nicer title and artist if YouTube lets us ask (the player fills them in too once it starts)
+    fetchJson('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), 6000).then(function (d) {
+        if (!d) return;
+        syncTrack({ id: id, title: d.title || track.title, artist: (d.author_name || track.artist).replace(/ - Topic$/, '') });
+        setNow();
+    }, function () {});
+}
+
+// ---------- Search: no login. YouTube API key (optional) -> Piped -> Invidious ----------
+function fetchJson(url, ms) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 7000);
+    return fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) {
+        clearTimeout(timer);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+    }, function (e) { clearTimeout(timer); throw e; });
+}
+// resolves with the first promise that succeeds, rejects only if all of them fail
+function firstGood(promises) {
+    return new Promise(function (resolve, reject) {
+        var left = promises.length, firstErr = null;
+        if (!left) { reject(new Error('nothing to try')); return; }
+        promises.forEach(function (p) {
+            p.then(resolve, function (e) { if (!firstErr) firstErr = e; if (--left === 0) reject(firstErr); });
         });
     });
-    hydrateOembed(fullUrl);
-    toast('Playing ' + instant.title);
+}
+// tries a few instances at once, then the next few if every one of them failed
+function waves(bases, fn, size) {
+    var i = 0;
+    function next() {
+        if (i >= bases.length) return Promise.reject(new Error('every instance failed'));
+        var chunk = bases.slice(i, i + size);
+        i += size;
+        return firstGood(chunk.map(fn)).catch(next);
+    }
+    return next();
+}
+function uniq(arr) { return arr.filter(function (x, k) { return x && arr.indexOf(x) === k; }); }
+var lastGood = { piped: '', inv: '' };
+
+function parseIsoDur(s) {
+    var m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(s || '');
+    return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+}
+function searchDataApi(q) {
+    var key = encodeURIComponent(settings.ytKey);
+    var u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&videoEmbeddable=true&maxResults=20&q=' + encodeURIComponent(q) + '&key=' + key;
+    return fetchJson(u, 8000).then(function (d) {
+        var items = (d.items || []).filter(function (i) { return i.id && i.id.videoId; });
+        if (!items.length) throw new Error('no results');
+        var ids = items.map(function (i) { return i.id.videoId; }).join(',');
+        function build(durs) {
+            return items.map(function (i) {
+                return makeTrack(i.id.videoId, decodeHtml(i.snippet.title), decodeHtml(i.snippet.channelTitle).replace(/ - Topic$/, ''), durs[i.id.videoId] || 0);
+            });
+        }
+        return fetchJson('https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=' + ids + '&key=' + key, 8000).then(function (v) {
+            var durs = {};
+            (v.items || []).forEach(function (x) { durs[x.id] = parseIsoDur(x.contentDetails && x.contentDetails.duration); });
+            return build(durs);
+        }, function () { return build({}); });
+    });
+}
+
+var PIPED_FALLBACK = ['https://pipedapi.kavin.rocks', 'https://api.piped.private.coffee', 'https://pipedapi.adminforge.de', 'https://pipedapi.leptons.xyz', 'https://pipedapi.nosebs.ru'];
+var pipedList = null, invList = null;
+function pipedInstances() {
+    if (pipedList) return Promise.resolve(pipedList);
+    return fetchJson('https://piped-instances.kavin.rocks/', 6000).then(function (list) {
+        pipedList = uniq((list || []).map(function (x) { return x && x.api_url; }).concat(PIPED_FALLBACK));
+        return pipedList;
+    }, function () { pipedList = PIPED_FALLBACK.slice(); return pipedList; });
+}
+function pipedOne(base, q) {
+    function go(filter) {
+        return fetchJson(base.replace(/\/+$/, '') + '/search?q=' + encodeURIComponent(q) + '&filter=' + filter, 7000).then(function (d) {
+            var tracks = ((d && d.items) || []).map(function (it) {
+                var m = /[?&]v=([\w-]{11})/.exec(it.url || '');
+                if (!m || !it.title) return null;
+                return makeTrack(m[1], it.title, (it.uploaderName || '').replace(/ - Topic$/, ''), it.duration);
+            }).filter(Boolean);
+            if (!tracks.length) throw new Error('empty');
+            lastGood.piped = base;
+            return tracks;
+        });
+    }
+    return go('music_songs').catch(function () { return go('videos'); });
+}
+function searchPiped(q) {
+    return pipedInstances().then(function (list) {
+        var order = uniq([lastGood.piped].concat(list)).slice(0, 12);
+        return waves(order, function (b) { return pipedOne(b, q); }, 4);
+    });
+}
+function invInstances() {
+    if (invList) return Promise.resolve(invList);
+    return fetchJson('https://api.invidious.io/instances.json?sort_by=health', 6000).then(function (list) {
+        invList = uniq((list || []).filter(function (x) { return x && x[1] && x[1].api && x[1].cors && x[1].type === 'https'; }).map(function (x) { return x[1].uri; }));
+        return invList;
+    }, function () { invList = []; return invList; });
+}
+function invOne(base, q) {
+    return fetchJson(base.replace(/\/+$/, '') + '/api/v1/search?type=video&q=' + encodeURIComponent(q), 7000).then(function (arr) {
+        var tracks = (Array.isArray(arr) ? arr : []).filter(function (v) { return v && v.videoId && v.title; }).map(function (v) {
+            return makeTrack(v.videoId, v.title, (v.author || '').replace(/ - Topic$/, ''), v.lengthSeconds);
+        });
+        if (!tracks.length) throw new Error('empty');
+        lastGood.inv = base;
+        return tracks;
+    });
+}
+function searchInvidious(q) {
+    return invInstances().then(function (list) {
+        var order = uniq([lastGood.inv].concat(list)).slice(0, 12);
+        return waves(order, function (b) { return invOne(b, q); }, 4);
+    });
+}
+function ytSearch(q) {
+    var steps = [];
+    if (settings.ytKey) steps.push(searchDataApi);
+    steps.push(searchPiped, searchInvidious);
+    function run(i) {
+        if (i >= steps.length) return Promise.reject(new Error('search is down'));
+        return steps[i](q).catch(function () { return run(i + 1); });
+    }
+    return run(0);
 }
 
 function showPage(pg) {
@@ -1094,35 +1271,27 @@ function showPage(pg) {
 }
 
 function runSearch(q) {
-    var list = $('amSearchList');
+    var list = $('amSearchList'), tok = ++searchToken;
     $('amSearchTitle').textContent = 'Search: "' + q + '"';
     list.textContent = '';
+    list.appendChild(el('div', 'am-empty', 'Searching YouTube Music...'));
     showPage('search');
-
-    var ql = q.toLowerCase();
-    var combined = library.concat(recents).filter(function (item, idx, arr) {
-        return arr.findIndex(function (x) { return x.url === item.url; }) === idx;
+    ytSearch(q).then(function (tracks) {
+        if (tok !== searchToken) return;
+        list.textContent = '';
+        tracks.forEach(function (t, i) { list.appendChild(rowItem(t, tracks, i, false, true)); });
+    }, function () {
+        if (tok !== searchToken) return;
+        list.textContent = '';
+        var ql = q.toLowerCase();
+        var saved = library.concat(recents).filter(function (item, idx, arr) {
+            return arr.findIndex(function (x) { return x.id === item.id; }) === idx;
+        }).filter(function (t) {
+            return (t.title && t.title.toLowerCase().indexOf(ql) !== -1) || (t.artist && t.artist.toLowerCase().indexOf(ql) !== -1);
+        });
+        saved.forEach(function (t, i) { list.appendChild(rowItem(t, saved, i, true)); });
+        list.appendChild(el('div', 'am-empty', 'Search could not reach any free YouTube search service right now. You can paste a YouTube or YouTube Music link in the box above to play it, or add a free YouTube API key in Settings > General to make search reliable.'));
     });
-    var matches = combined.filter(function (t) {
-        return (t.title && t.title.toLowerCase().indexOf(ql) !== -1) ||
-               (t.artist && t.artist.toLowerCase().indexOf(ql) !== -1);
-    });
-
-    if (matches.length) {
-        matches.forEach(function (t, i) { list.appendChild(rowItem(t, matches, i, true)); });
-        return;
-    }
-
-    var msg = el('div', 'am-empty');
-    msg.textContent = 'SoundCloud blocks direct search requests in embedded pages. Paste a SoundCloud track link in the search box above, or open SoundCloud search in a new tab: ';
-    var link = el('a', '', 'Search "' + q + '" on SoundCloud');
-    link.href = 'https://soundcloud.com/search?q=' + encodeURIComponent(q);
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.style.color = '#fa2d48';
-    link.style.textDecoration = 'underline';
-    msg.appendChild(link);
-    list.appendChild(msg);
 }
 
 $('amSearch').addEventListener('keydown', function (e) {
@@ -1131,7 +1300,7 @@ $('amSearch').addEventListener('keydown', function (e) {
     e.stopPropagation();
     var v = this.value.trim();
     if (!v) return;
-    if (/soundcloud\.com/i.test(v)) {
+    if (/youtube\.com|youtu\.be/i.test(v)) {
         addByUrl(v);
         this.value = '';
     } else {
@@ -1142,23 +1311,22 @@ document.querySelectorAll('.am-nav').forEach(function (n) {
     n.addEventListener('click', function () { showPage(n.getAttribute('data-page')); });
 });
 $('amPlay').addEventListener('click', function () {
-    if (!widget || qi < 0) { if (library.length) playFrom(library, 0); else toast('Add a song first'); return; }
-    widget.toggle();
+    if (!player || !ytReady || qi < 0) { if (library.length) playFrom(library, 0); else toast('Search for a song first'); return; }
+    try { if (player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo(); } catch (e) {}
 });
 $('amNext').addEventListener('click', function () { playIndex(qi + 1); });
-$('amPrev').addEventListener('click', function () { if (curMs > 3000 && widget) widget.seekTo(0); else playIndex(qi - 1); });
+$('amPrev').addEventListener('click', function () { if (curMs > 3000 && player && ytReady) { try { player.seekTo(0, true); } catch (e) {} } else playIndex(qi - 1); });
 $('amSeek').addEventListener('input', function () { seeking = true; var dur = (queue[qi] && queue[qi].dur) || 0; $('amCur').textContent = fmt((this.value / 1000) * dur); });
-$('amSeek').addEventListener('change', function () { var dur = (queue[qi] && queue[qi].dur) || 0; if (widget && dur) widget.seekTo((this.value / 1000) * dur); seeking = false; });
-$('amVol').addEventListener('input', function () { volume = +this.value; if (widget) widget.setVolume(volume); });
+$('amSeek').addEventListener('change', function () { var dur = (queue[qi] && queue[qi].dur) || 0; if (player && ytReady && dur) { try { player.seekTo(((this.value / 1000) * dur) / 1000, true); } catch (e) {} } seeking = false; });
+$('amVol').addEventListener('input', function () { volume = +this.value; if (player && ytReady) { try { player.setVolume(volume); } catch (e) {} } });
 $('amExt').addEventListener('click', function () {
-    var u = queue[qi] ? queue[qi].url : 'https://soundcloud.com';
-    if ($('inPageToggle').checked) openInBrowser(u);
-    else window.open(u, '_blank', 'noopener');
+    var t = queue[qi];
+    if (!t) { toast('Play a song first'); return; }
+    // music.youtube.com refuses to load inside another page, so the in-page browser gets the embeddable version
+    if ($('inPageToggle').checked) openInBrowser('https://www.youtube.com/embed/' + t.id);
+    else window.open(t.url, '_blank', 'noopener');
 });
-$('amOpenSC').addEventListener('click', function () {
-    if ($('inPageToggle').checked) openInBrowser('https://soundcloud.com');
-    else window.open('https://soundcloud.com', '_blank', 'noopener');
-});
+$('amOpenSC').addEventListener('click', function () { $('amSearch').focus(); });
 renderAll();
 
 // Ripple on click
@@ -1286,6 +1454,8 @@ $('engineSel').addEventListener('change', function () { settings.engine = this.v
 bindSwitch('is24', 'is24', updateClock);
 bindSwitch('secs', 'secs', updateClock);
 bindSwitch('antiClose', 'antiClose');
+$('ytKeyInput').value = settings.ytKey || '';
+$('ytKeyInput').addEventListener('input', function () { settings.ytKey = this.value.trim(); saveSettings(); });
 // Anti-close: the browser shows its own "Leave site?" box when this tab is closed, refreshed or sent somewhere else
 window.addEventListener('beforeunload', function (e) {
     if (!settings.antiClose) return;
