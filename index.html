@@ -468,14 +468,14 @@ input[type=range] { accent-color: #fff; }
                     <button class="b-btn" id="browserReload" title="Refresh pane"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-reload"/></svg></button>
                     <input type="text" class="b-url" id="browserUrl" placeholder="Enter URL or search term" />
                     <button class="b-btn" id="browserGo">Open</button>
-                    <button class="b-btn" id="browserProxy" title="Toggle alternate document renderer for restricted embeds">Compat: Off</button>
+                    <button class="b-btn" id="browserProxy" title="Route page through backend /proxy endpoint">Proxy: Off</button>
                     <button class="b-btn" id="browserPopout" title="Open current URL in standalone tab"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-ext"/></svg></button>
                     <button class="b-btn" id="browserFull" title="Expand reader"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use id="fsUse" href="#i-expand"/></svg></button>
                     <button class="b-btn" id="barToggle" title="Collapse toolbar"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-up"/></svg></button>
                 </div>
                 <div class="b-progress" id="bProgress"></div>
             </div></div>
-            <div class="b-frames" id="bFrames"><div class="b-empty" id="bEmpty"><span>Enter a URL above to load a page</span><span style="font-size:12px;opacity:0.7;">If a site blocks direct framing, switch "Compat" on in the toolbar</span></div></div>
+            <div class="b-frames" id="bFrames"><div class="b-empty" id="bEmpty"><span>Enter a URL above to load a page</span><span style="font-size:12px;opacity:0.7;">If a site blocks direct framing, switch "Proxy" on in the toolbar</span></div></div>
             <button class="b-peek" id="bPeek" title="Expand toolbar"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-down"/></svg></button>
         </div>
     </div>
@@ -635,7 +635,8 @@ document.querySelectorAll('.task-btn').forEach(function (b) {
     b.addEventListener('click', function () { showView(this.getAttribute('data-view')); });
 });
 
-// Embedded reader
+// Embedded reader + backend web proxy
+var PROXY_ENDPOINT = '/proxy?url=';
 function normalize(val) {
     var url = val.trim();
     if (!url) return '';
@@ -678,20 +679,38 @@ function finishLoad(t) {
     t.frame.classList.add('loaded');
     if (t === activeTab) progDone();
 }
+function rewriteProxiedHtml(html, baseUrl) {
+    var baseTag = '<base href="' + baseUrl.replace(/"/g, '&quot;') + '">';
+    var bridgeScript = '<script>(function(){' +
+        'function toProxied(raw){try{var u=new URL(raw,' + JSON.stringify(baseUrl) + ');if(!/^https?:$/i.test(u.protocol))return null;return ' + JSON.stringify(PROXY_ENDPOINT) + '+encodeURIComponent(u.href);}catch(e){return null;}}' +
+        'document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(!h||h.startsWith("#")||h.startsWith("javascript:")||h.startsWith("mailto:"))return;var p=toProxied(h);if(p){e.preventDefault();location.href=p;}},true);' +
+        'document.addEventListener("submit",function(e){var f=e.target;if(!f||!f.action)return;var p=toProxied(f.action);if(p){f.action=p;}},true);' +
+        '})();<\/script>';
+    var headInject = baseTag + bridgeScript;
+    return /<head[^>]*>/i.test(html)
+        ? html.replace(/<head[^>]*>/i, function (m) { return m + headInject; })
+        : headInject + html;
+}
 function loadProxiedHtml(t, url) {
-    var proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+    var proxyUrl = PROXY_ENDPOINT + encodeURIComponent(url);
     fetch(proxyUrl).then(function (r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.text();
-    }).then(function (html) {
-        if (t.url !== url) return;
-        var baseTag = '<base href="' + url.replace(/"/g, '&quot;') + '">';
-        var injected = /<head[^>]*>/i.test(html)
-            ? html.replace(/<head[^>]*>/i, function (m) { return m + baseTag; })
-            : baseTag + html;
-        t.frame.removeAttribute('src');
-        t.frame.srcdoc = injected;
-        finishLoad(t);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var ct = (r.headers.get('content-type') || '').toLowerCase();
+        if (ct.indexOf('text/html') !== -1) {
+            return r.text().then(function (html) {
+                if (t.url !== url) return;
+                t.frame.removeAttribute('src');
+                t.frame.srcdoc = rewriteProxiedHtml(html, url);
+                finishLoad(t);
+            });
+        }
+        return r.blob().then(function (blob) {
+            if (t.url !== url) return;
+            var objUrl = URL.createObjectURL(blob);
+            t.frame.removeAttribute('srcdoc');
+            t.frame.src = objUrl;
+            finishLoad(t);
+        });
     }).catch(function () {
         if (t.url !== url) return;
         t.frame.removeAttribute('srcdoc');
@@ -771,7 +790,7 @@ $('browserReload').addEventListener('click', function () { if (activeTab && acti
 $('newTabBtn').addEventListener('click', function () { newTab(); $('browserUrl').focus(); });
 $('browserProxy').addEventListener('click', function () {
     useProxy = !useProxy;
-    this.textContent = 'Compat: ' + (useProxy ? 'On' : 'Off');
+    this.textContent = 'Proxy: ' + (useProxy ? 'On' : 'Off');
     this.classList.toggle('active', useProxy);
     if (activeTab && activeTab.url) navigate(activeTab, activeTab.url);
 });
