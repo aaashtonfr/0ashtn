@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title id="svgTitle">Google Docs</title>
+<link id="cloakFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2032%2032'%3E%3Cpath%20d%3D'M8%203h12l6%206v20a1%201%200%200%201-1%201H8a1%201%200%200%201-1-1V4a1%201%200%200%201%201-1z'%20fill%3D'%234285F4'%2F%3E%3Cpath%20d%3D'M20%203l6%206h-5a1%201%200%200%201-1-1z'%20fill%3D'%23A1C2FA'%2F%3E%3Crect%20x%3D'11'%20y%3D'15'%20width%3D'10'%20height%3D'2'%20fill%3D'%23fff'%2F%3E%3Crect%20x%3D'11'%20y%3D'19'%20width%3D'10'%20height%3D'2'%20fill%3D'%23fff'%2F%3E%3Crect%20x%3D'11'%20y%3D'23'%20width%3D'7'%20height%3D'2'%20fill%3D'%23fff'%2F%3E%3C%2Fsvg%3E">
+<style>
+html, body { margin: 0; height: 100%; background: #050505; overflow: hidden; }
+#app { position: fixed; top: 0; left: 0; transform-origin: 0 0; }
+
+:root { --card-bg: rgba(255,255,255,0.06); --border: rgba(255,255,255,0.1); --accent: #fff; --glow: rgba(255,255,255,0.4); --ease: cubic-bezier(0.22,1,0.36,1); }
+* { box-sizing: border-box; }
+
+.dashboard-container { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; position: relative; font-family: 'Segoe UI', system-ui, sans-serif; color: white; overflow: hidden; isolation: isolate; background: radial-gradient(circle at center, #111 0%, #050505 100%); }
+
+.top-nav { position: absolute; top: 0; left: 0; width: 100%; height: 80px; display: flex; justify-content: center; align-items: center; z-index: 10; }
+.top-search-bar { width: 350px; padding: 10px 20px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-bg); color: white; outline: none; transition: transform 0.3s var(--ease), border-color 0.2s ease; }
+.top-search-bar:focus { transform: scale(1.04); border-color: rgba(255,255,255,0.35); }
+
+.brand { position: absolute; top: 25px; left: 30px; font-size: 22px; font-weight: 800; opacity: 0.9; z-index: 11; }
+
+.settings-btn { position: absolute; top: 25px; right: 30px; font-size: 28px; cursor: pointer; z-index: 2000; opacity: 0.7; padding: 10px; transition: transform 0.2s ease, opacity 0.2s ease; }
+.settings-btn:hover { transform: rotate(45deg); opacity: 1; }
+
+.settings-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+.settings-overlay.open { opacity: 1; pointer-events: auto; }
+
+.settings-window { will-change: transform; width: 780px; height: 540px; background: #0d0d0f; border: 1px solid var(--border); border-radius: 20px; display: flex; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.8); transform: translateY(15px) scale(0.97); transition: transform 0.55s cubic-bezier(0.22,1,0.36,1); }
+.settings-overlay.open .settings-window { transform: translateY(0) scale(1); }
+
+.settings-sidebar { width: 210px; background: #121215; border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; flex-shrink: 0; }
+.settings-sidebar-title { font-size: 20px; font-weight: 700; color: #fff; margin: 0 0 10px 6px; letter-spacing: -0.3px; }
+.settings-divider { height: 1px; background-color: rgba(255,255,255,0.8); width: 100%; margin-bottom: 18px; }
+
+.sidebar-tab { padding: 10px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #a1a1aa; cursor: pointer; margin-bottom: 4px; transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease; }
+.sidebar-tab:hover { background: rgba(255,255,255,0.06); color: white; transform: translateX(3px); }
+.sidebar-tab.active { background: rgba(255,255,255,0.12); color: white; font-weight: 600; }
+
+.settings-content-area { flex-grow: 1; padding: 28px 32px; overflow-y: auto; display: flex; flex-direction: column; scroll-behavior: smooth; }
+.tab-pane { display: none; padding-bottom: 16px; }
+.tab-pane.active { display: block; animation: paneIn 0.6s cubic-bezier(0.22,1,0.36,1) both; }
+.pane-header { font-size: 18px; font-weight: 600; margin-bottom: 18px; }
+.muted { color: #a1a1aa; font-size: 14px; }
+
+.themes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.theme-option { height: 64px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 600; font-size: 14px; transition: border-color 0.15s ease, transform 0.3s var(--ease); }
+.theme-option:hover { border-color: rgba(255,255,255,0.45); transform: translateY(-3px); }
+.theme-option.active { border-color: #fff; }
+.theme-midnight { background: radial-gradient(circle at center, #111 0%, #050505 100%); }
+.theme-ocean { background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); }
+.theme-aurora { background: linear-gradient(135deg, #140526 0%, #25093e 50%, #43105c 100%); }
+.theme-steel { background: linear-gradient(135deg, #1f1c2c 0%, #302b63 50%, #24243e 100%); }
+.theme-sunset { background: linear-gradient(135deg, #2b0a1e 0%, #5a1a2e 50%, #8a3a2a 100%); }
+.theme-forest { background: linear-gradient(135deg, #0a1f12 0%, #12372a 50%, #1b4d3e 100%); }
+.theme-crimson { background: linear-gradient(135deg, #1a0505 0%, #3d0b0b 50%, #6b1414 100%); }
+.theme-graphite { background: linear-gradient(135deg, #141414 0%, #262626 50%, #3a3a3a 100%); }
+.theme-custom { grid-column: span 2; background: linear-gradient(135deg, var(--cc1, #1f1c2c), var(--cc2, #24243e)); }
+
+.close-settings-btn { align-self: flex-end; margin-top: auto; background: white; color: black; border: none; padding: 10px 24px; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; }
+.close-settings-btn:hover { opacity: 0.85; }
+
+.clock-container { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-top: 150px; transform: translate(calc(var(--mx, 0) * 12px), calc(var(--my, 0) * 8px)); transition: transform 0.5s var(--ease); will-change: transform; }
+#clock { font-size: 100px; font-weight: 700; margin: 0; letter-spacing: -4px; background: linear-gradient(180deg, #fff 0%, #888 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.clock-line { width: 350px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 15px 0; box-shadow: 0 0 12px var(--glow); opacity: 0.8; animation: glowPulse 3s ease-in-out infinite; }
+@keyframes glowPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.95; } }
+
+.bottom-area { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-bottom: 24px; }
+.search-group { display: flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 15px; padding: 5px; transition: transform 0.3s var(--ease), border-color 0.2s ease; }
+.search-group:focus-within { transform: scale(1.04); border-color: rgba(255,255,255,0.35); }
+.mid-search-bar { width: 350px; padding: 12px 15px; background: transparent; border: none; color: white; outline: none; }
+.shortcuts { display: flex; gap: 15px; }
+.shortcut-card { background: var(--card-bg); padding: 12px 24px; border-radius: 12px; color: rgba(255,255,255,0.8); border: 1px solid var(--border); font-size: 14px; font-weight: 500; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease; }
+.shortcut-card:hover { transform: translateY(-3px); border-color: white; color: white; }
+
+@keyframes paneIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: none; } }
+.tab-pane.active .theme-option { animation: popIn 0.6s cubic-bezier(0.22,1,0.36,1) backwards; }
+.tab-pane.active .theme-option:nth-child(2) { animation-delay: 0.12s; }
+.tab-pane.active .theme-option:nth-child(3) { animation-delay: 0.24s; }
+.tab-pane.active .theme-option:nth-child(4) { animation-delay: 0.36s; }
+.tab-pane.active .cloak-option { animation: paneIn 0.6s cubic-bezier(0.22,1,0.36,1) backwards; }
+.tab-pane.active .cloak-option:nth-child(2) { animation-delay: 0.12s; }
+.tab-pane.active .cloak-option:nth-child(3) { animation-delay: 0.24s; }
+
+.bg-fade { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; pointer-events: none; will-change: opacity; }
+
+.request-link { font-size: 11px; color: #a1a1aa; margin: 0 0 4px 0; padding: 3px 6px; border-radius: 6px; cursor: pointer; width: fit-content; transition: color 0.15s ease; }
+@keyframes tap { 0% { transform: scale(1); background: rgba(255,255,255,0); } 35% { transform: scale(0.85); background: rgba(255,255,255,0.25); color: #fff; } 100% { transform: scale(1); background: rgba(255,255,255,0); } }
+.request-link.tap { animation: tap 0.45s ease; }
+.request-link:hover { color: #fff; }
+.request-popup { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.55); opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+.request-popup.open { opacity: 1; pointer-events: auto; }
+.request-card { width: 380px; padding: 28px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.2); text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6); transform: translateY(24px) scale(0.85); transition: transform 0.55s cubic-bezier(0.22,1,0.36,1); }
+.request-popup.open .request-card { animation: cardIn 0.55s cubic-bezier(0.22,1,0.36,1) both; }
+@keyframes cardIn { 0% { opacity: 0; transform: translateY(30px) scale(0.85); } 60% { opacity: 1; transform: translateY(-5px) scale(1.02); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+.request-card h4 { margin: 0 0 8px 0; font-size: 18px; font-weight: 600; }
+.request-card p { margin: 0 0 18px 0; font-size: 14px; color: rgba(255,255,255,0.75); }
+.request-url { display: block; padding: 10px 14px; border-radius: 10px; background: #fff; color: #000; font-weight: 600; font-size: 13px; text-decoration: none; word-break: break-all; }
+.request-url:hover { opacity: 0.85; }
+.request-close { display: block; margin: 14px auto 0 auto; background: none; border: none; color: rgba(255,255,255,0.6); cursor: pointer; font-size: 13px; }
+.request-close:hover { color: #fff; }
+
+.cloak-list { display: flex; flex-direction: column; gap: 8px; }
+.cloak-option { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-bg); cursor: pointer; font-size: 14px; transition: border-color 0.15s ease, background 0.15s ease; }
+.cloak-option:hover { border-color: rgba(255,255,255,0.4); }
+.cloak-option.active { border-color: #fff; background: rgba(255,255,255,0.12); }
+.cloak-icon { width: 20px; height: 20px; flex-shrink: 0; }
+.cloak-input { margin-top: 14px; width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-bg); color: white; outline: none; font-size: 14px; }
+.cloak-input:focus { border-color: rgba(255,255,255,0.35); }
+
+.view { position: absolute; top: 80px; left: 0; right: 0; bottom: 96px; display: none; flex-direction: column; align-items: center; }
+#view-home { top: 0; }
+.view.active { display: flex; animation: viewIn 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+.taskbar { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; padding: 8px 10px; border-radius: 18px; background: rgba(255,255,255,0.07); border: 1px solid var(--border); z-index: 20; }
+.task-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 18px 12px 18px; border-radius: 12px; font-size: 12px; color: rgba(255,255,255,0.75); cursor: pointer; transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), background 0.2s ease, color 0.2s ease; }
+.task-btn .ico { width: 24px; height: 24px; }
+.task-btn:hover { transform: translateY(-4px); background: rgba(255,255,255,0.1); color: #fff; }
+.task-btn.active { background: rgba(255,255,255,0.16); color: #fff; }
+.task-btn.active::after { content: ''; position: absolute; bottom: 4px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #fff; animation: popIn 0.35s var(--ease) both; }
+
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.75); cursor: pointer; user-select: none; }
+.check input { accent-color: #fff; width: 16px; height: 16px; cursor: pointer; }
+input[type=range] { accent-color: #fff; }
+
+.panel { width: 640px; }
+.panel h2 { margin: 0 0 6px 0; font-size: 26px; font-weight: 700; }
+.empty { margin-top: 70px; text-align: center; color: rgba(255,255,255,0.45); font-size: 15px; }
+.games-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
+.b-btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.1); border: none; color: white; border-radius: 8px; padding: 7px 13px; cursor: pointer; font-size: 14px; transition: background 0.15s ease; }
+.b-btn:hover { background: rgba(255,255,255,0.22); }
+.b-btn.active { background: rgba(255,255,255,0.32); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.45); }
+
+.browser { position: relative; flex: 1; min-height: 0; width: calc(100% - 80px); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; background: rgba(0,0,0,0.35); }
+.b-tabs { display: flex; align-items: flex-end; padding: 8px 10px 0 10px; background: rgba(255,255,255,0.05); }
+.b-bar { display: flex; gap: 8px; align-items: center; padding: 8px 10px; background: rgba(255,255,255,0.14); }
+.b-url { flex: 1; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: rgba(0,0,0,0.3); color: white; outline: none; font-size: 13px; }
+
+.ico { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.settings-btn .ico { width: 28px; height: 28px; }
+.b-btn .ico { width: 16px; height: 16px; }
+.game-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 10px 12px; border-radius: 14px; background: var(--card-bg); border: 1px solid var(--border); color: rgba(255,255,255,0.85); font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease; }
+.game-card:hover { transform: translateY(-3px); border-color: white; color: white; }
+.game-ico { width: 72px; height: 72px; border-radius: 16px; overflow: hidden; background: #2f9e44; box-shadow: 0 6px 18px rgba(0,0,0,0.45); flex-shrink: 0; }
+.game-ico img, .game-ico svg { display: block; width: 100%; height: 100%; image-rendering: pixelated; object-fit: cover; }
+
+.game-box { display: none; position: relative; flex: 1; min-height: 0; width: calc(100% - 80px); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; flex-direction: column; background: rgba(0,0,0,0.35); }
+.game-box.open { display: flex; animation: paneIn 0.5s var(--ease) both; }
+#view-games.playing > .panel { display: none; }
+.game-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: rgba(255,255,255,0.14); flex-shrink: 0; }
+.game-tab { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 10px; background: rgba(255,255,255,0.18); font-size: 13px; font-weight: 600; }
+.game-tab-ico { width: 20px; height: 20px; border-radius: 5px; overflow: hidden; display: block; }
+.game-tab-ico img, .game-tab-ico svg { display: block; width: 100%; height: 100%; image-rendering: pixelated; object-fit: cover; }
+.game-actions { display: flex; gap: 8px; margin-left: auto; }
+.game-actions .b-btn { padding: 8px 11px; }
+#gameClose:hover { background: rgba(255,69,58,0.75); }
+.game-frame { position: relative; flex: 1; min-height: 0; background: #000; }
+.game-frame iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #000; opacity: 0; transition: opacity 0.4s ease; }
+.game-frame iframe.loaded { opacity: 1; }
+.game-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.5); font-size: 14px; }
+.game-box:fullscreen { width: 100%; height: 100%; border: none; border-radius: 0; background: #000; }
+.browser:fullscreen { width: 100%; height: 100%; border: none; border-radius: 0; background: #0d0d0f; }
+
+.shortcut-card, .game-card, .task-btn, .b-btn, .close-settings-btn, .cloak-option, .theme-option, .track, .sidebar-tab, .b-tab, .request-url { position: relative; overflow: hidden; }
+.ripple { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: rgba(255,255,255,0.35); transform: scale(0); animation: ripple 0.6s var(--ease) forwards; pointer-events: none; }
+@keyframes ripple { to { transform: scale(14); opacity: 0; } }
+
+.shortcut-card:active, .game-card:active, .task-btn:active, .b-btn:active, .close-settings-btn:active { transform: scale(0.95); }
+
+.view.leaving { display: flex; animation: viewOut 0.17s ease both; pointer-events: none; }
+@keyframes viewOut { to { opacity: 0; transform: translateY(-10px); } }
+#view-home.active .clock-container, #view-home.active .search-group, #view-home.active .check, #view-home.active .shortcuts { animation: paneIn 0.7s var(--ease) backwards; }
+#view-home.active .search-group { animation-delay: 0.08s; }
+#view-home.active .check { animation-delay: 0.14s; }
+#view-home.active .shortcuts { animation-delay: 0.2s; }
+.view.active .panel > * { animation: paneIn 0.6s var(--ease) backwards; }
+.view.active .panel > *:nth-child(2) { animation-delay: 0.06s; }
+.view.active .panel > *:nth-child(3) { animation-delay: 0.12s; }
+.view.active .panel > *:nth-child(4) { animation-delay: 0.18s; }
+.view.active .panel > *:nth-child(5) { animation-delay: 0.24s; }
+
+.tab-list { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.b-tab { display: flex; align-items: center; gap: 8px; flex: 0 1 190px; min-width: 80px; padding: 8px 10px 8px 14px; border-radius: 10px 10px 0 0; background: rgba(255,255,255,0.06); font-size: 13px; cursor: pointer; transition: background 0.2s ease; animation: tabIn 0.35s var(--ease) backwards; }
+.b-tab:hover { background: rgba(255,255,255,0.11); }
+.b-tab.on { background: rgba(255,255,255,0.18); }
+.b-tab.closing { animation: tabOut 0.25s var(--ease) both; pointer-events: none; }
+@keyframes tabIn { from { opacity: 0; transform: translateY(10px) scale(0.92); } }
+@keyframes tabOut { to { opacity: 0; flex-basis: 0px; min-width: 0; padding-left: 0; padding-right: 0; transform: scale(0.85); } }
+.t-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-close { display: flex; padding: 3px; border-radius: 50%; opacity: 0.6; transition: background 0.15s ease, opacity 0.15s ease; }
+.t-close:hover { background: rgba(255,255,255,0.22); opacity: 1; }
+.t-close .ico { width: 12px; height: 12px; }
+.b-newtab { margin: 0 0 4px 6px; padding: 6px 9px; flex-shrink: 0; }
+
+.b-chrome { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.35s var(--ease), opacity 0.25s ease; }
+.b-chrome-inner { overflow: hidden; min-height: 0; }
+.browser.bar-hidden .b-chrome { grid-template-rows: 0fr; opacity: 0; }
+.b-progress { height: 2px; background: #fff; transform-origin: left; transform: scaleX(0); opacity: 0; }
+.b-frames { position: relative; flex: 1; min-height: 0; }
+.b-frames iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #0d0d0f; display: none; opacity: 0; transition: opacity 0.4s ease; }
+.b-frames iframe.on { display: block; }
+.b-frames iframe.loaded { opacity: 1; }
+.b-empty { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; color: rgba(255,255,255,0.45); font-size: 15px; }
+.b-peek { position: absolute; top: 6px; left: 50%; z-index: 5; display: flex; padding: 5px 18px; border-radius: 999px; background: rgba(13,13,15,0.85); border: 1px solid var(--border); color: #fff; cursor: pointer; opacity: 0; pointer-events: none; transform: translate(-50%, -34px); transition: transform 0.35s var(--ease), opacity 0.25s ease; }
+.browser.bar-hidden .b-peek { opacity: 0.55; pointer-events: auto; transform: translate(-50%, 0); }
+.browser.bar-hidden .b-peek:hover { opacity: 1; }
+
+.am { position: relative; flex: 1; min-height: 0; width: calc(100% - 80px); display: grid; grid-template-columns: 210px 1fr; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: rgba(10,10,12,0.78); --am: #fa2d48; }
+.am-side { padding: 18px 12px 96px 12px; border-right: 1px solid var(--border); background: rgba(255,255,255,0.03); display: flex; flex-direction: column; gap: 4px; }
+.am-search { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 14px; border-radius: 10px; background: rgba(255,255,255,0.09); color: rgba(255,255,255,0.6); }
+.am-search input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #fff; font-size: 13px; }
+.am-nav { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 15px; cursor: pointer; color: rgba(255,255,255,0.85); transition: background 0.2s ease, color 0.2s ease, transform 0.2s var(--ease); }
+.am-nav:hover { background: rgba(255,255,255,0.07); transform: translateX(3px); }
+.am-nav.active { background: rgba(255,255,255,0.12); color: var(--am); }
+.am-main { overflow-y: auto; padding: 24px 28px 100px 28px; scroll-behavior: smooth; }
+.am-page { display: none; }
+.am-page.active { display: block; animation: paneIn 0.5s var(--ease) both; }
+.am-title { margin: 0 0 18px 0; font-size: 28px; font-weight: 700; }
+.am-h { margin: 22px 0 12px 0; font-size: 19px; font-weight: 700; }
+.am-hero { padding: 28px; border-radius: 14px; background: linear-gradient(135deg, rgba(250,45,72,0.35), rgba(250,45,72,0.08)); border: 1px solid rgba(250,45,72,0.35); }
+.am-hero-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.am-hero-sub { font-size: 14px; color: rgba(255,255,255,0.75); margin-bottom: 16px; max-width: 480px; line-height: 1.45; }
+.am-row { display: flex; gap: 18px; overflow-x: auto; padding: 4px 0 12px 0; }
+.am-card { flex: 0 0 150px; cursor: pointer; }
+.am-art { position: relative; width: 150px; height: 150px; border-radius: 10px; background: #2a2a2e center / cover no-repeat; box-shadow: 0 8px 20px rgba(0,0,0,0.4); transition: transform 0.3s var(--ease); }
+.am-card:hover .am-art { transform: translateY(-4px); }
+.am-playbadge { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0.8); transition: opacity 0.2s ease, transform 0.3s var(--ease); }
+.am-card:hover .am-playbadge { opacity: 1; transform: none; }
+.am-ct, .am-cs, .am-rt, .am-ra, .am-npt, .am-npa { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-ct { margin-top: 8px; font-size: 14px; }
+.am-cs, .am-ra, .am-npa, .am-rd { font-size: 13px; color: #a1a1aa; }
+.am-list { display: flex; flex-direction: column; }
+.am-ri { display: grid; grid-template-columns: 44px 1fr auto auto; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px; cursor: pointer; transition: background 0.15s ease; }
+.am-ri:hover { background: rgba(255,255,255,0.08); }
+.am-ri.active .am-rt { color: var(--am); }
+.am-ria { width: 44px; height: 44px; border-radius: 6px; background: #2a2a2e center / cover no-repeat; }
+.am-rit { min-width: 0; }
+.am-rt { font-size: 14px; }
+.am-rm { display: flex; padding: 4px; border-radius: 50%; opacity: 0; transition: opacity 0.15s ease, background 0.15s ease; }
+.am-ri:hover .am-rm { opacity: 0.7; }
+.am-ri .am-rm:hover { opacity: 1; background: rgba(255,255,255,0.15); }
+.am-rm .ico { width: 14px; height: 14px; }
+.am-empty { padding: 30px 0; color: rgba(255,255,255,0.45); font-size: 14px; }
+.am-player { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; display: grid; grid-template-columns: 1fr 1.6fr 1fr; align-items: center; gap: 16px; padding: 0 20px; background: rgba(20,20,22,0.97); border-top: 1px solid var(--border); }
+.am-np { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.am-npart { width: 50px; height: 50px; flex-shrink: 0; border-radius: 7px; background: #2a2a2e center / cover no-repeat; }
+.am-nptext { min-width: 0; }
+.am-npt { font-size: 14px; font-weight: 600; }
+.am-mid { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.am-ctrls { display: flex; align-items: center; gap: 18px; }
+.am-ib { display: flex; align-items: center; justify-content: center; background: none; border: none; color: #fff; cursor: pointer; padding: 6px; border-radius: 50%; transition: transform 0.2s var(--ease), color 0.2s ease; }
+.am-ib:hover { transform: scale(1.12); color: var(--am); }
+.am-ib:active { transform: scale(0.9); }
+.am-ib .ico { width: 20px; height: 20px; }
+.am-play .ico { width: 28px; height: 28px; }
+.am-prog { display: flex; align-items: center; gap: 10px; width: 100%; }
+.am-prog input { flex: 1; }
+.am-time { font-size: 11px; color: #a1a1aa; min-width: 34px; text-align: center; }
+.am-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.am-right input { width: 100px; }
+.am input[type=range] { accent-color: var(--am); }
+.am-toast { position: absolute; left: 50%; bottom: 94px; padding: 8px 18px; border-radius: 999px; background: rgba(44,44,48,0.97); font-size: 13px; opacity: 0; pointer-events: none; transform: translate(-50%, 16px); transition: opacity 0.25s ease, transform 0.35s var(--ease); z-index: 3; }
+.am-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.sc-frame { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; border: 0; }
+
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.set-label { font-size: 14px; }
+.set-label small { display: block; margin-top: 3px; color: #a1a1aa; font-size: 12px; }
+.set-ctrl { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.set-ctrl input[type=color] { width: 40px; height: 28px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: none; cursor: pointer; }
+.set-input { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-bg); color: #fff; outline: none; font-size: 13px; color-scheme: dark; }
+.set-input:focus { border-color: rgba(255,255,255,0.35); }
+.switch { position: relative; display: inline-block; width: 42px; height: 24px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 999px; background: rgba(255,255,255,0.18); cursor: pointer; transition: background 0.25s ease; }
+.slider::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.3s var(--ease); }
+.switch input:checked + .slider { background: #30d158; }
+.switch input:checked + .slider::before { transform: translateX(18px); }
+#app.no-anim *, #app.no-anim *::before, #app.no-anim *::after { animation: none !important; transition: none !important; }
+#app.hide-labels .task-btn { font-size: 0; padding: 10px 16px 14px 16px; }
+</style>
+<script src="https://w.soundcloud.com/player/api.js"></script>
+</head>
+<body>
+<div id="app">
+<div class="dashboard-container" id="mainDashboard">
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute;" aria-hidden="true"><defs>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+        <symbol id="i-games" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11.5" r="1"/><circle cx="18.5" cy="14" r="1"/></symbol>
+        <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+        <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 20L9 12l10-8z" fill="currentColor"/><path d="M5 19V5"/></symbol>
+        <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8z" fill="currentColor"/><path d="M19 5v14"/></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/></symbol>
+        <symbol id="i-reload" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+        <symbol id="i-now" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+        <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h7"/><path d="M17 15l4 3-4 3z" fill="currentColor"/></symbol>
+        <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6"/></symbol>
+        <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+        <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+        <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+        <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+    </defs></svg>
+    <div class="bg-fade" id="bgFade"></div>
+    <div class="brand" id="brandName">@aaashtonfr</div>
+    <div class="settings-btn" id="settingsBtn"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-gear"/></svg></div>
+
+    <div class="settings-overlay" id="settingsOverlay">
+        <div class="settings-window" id="settingsWindow">
+            <div class="settings-sidebar">
+                <div class="request-link" id="requestBtn">Request to add</div>
+                <div class="settings-sidebar-title">Settings</div>
+                <div class="settings-divider"></div>
+                <div class="sidebar-tab active" data-tab="appearance">Appearance</div>
+                <div class="sidebar-tab" data-tab="display">Display</div>
+                <div class="sidebar-tab" data-tab="cloak">Tab Cloaking</div>
+                <div class="sidebar-tab" data-tab="general">General</div>
+            </div>
+            <div class="settings-content-area">
+                <div class="tab-pane active" id="pane-appearance">
+                    <div class="pane-header">Choose a Theme</div>
+                    <div class="themes-grid">
+                        <div class="theme-option theme-midnight" onclick="setTheme(0)"><span>Midnight Noir</span></div>
+                        <div class="theme-option theme-ocean" onclick="setTheme(1)"><span>Deep Ocean</span></div>
+                        <div class="theme-option theme-aurora" onclick="setTheme(2)"><span>Twilight Aurora</span></div>
+                        <div class="theme-option theme-steel" onclick="setTheme(3)"><span>Cyber Steel</span></div>
+                        <div class="theme-option theme-sunset" onclick="setTheme(4)"><span>Sunset Haze</span></div>
+                        <div class="theme-option theme-forest" onclick="setTheme(5)"><span>Evergreen</span></div>
+                        <div class="theme-option theme-crimson" onclick="setTheme(6)"><span>Crimson Night</span></div>
+                        <div class="theme-option theme-graphite" onclick="setTheme(7)"><span>Graphite</span></div>
+                        <div class="theme-option theme-custom" onclick="setTheme(8)"><span>Custom</span></div>
+                    </div>
+                </div>
+                <div class="tab-pane" id="pane-cloak">
+                    <div class="pane-header">Tab Cloaking</div>
+                    <div class="muted" style="margin-bottom: 14px;">Changes the name shown on this tab.</div>
+                    <div class="cloak-list">
+                        <div class="cloak-option active" data-cloak="0"><img class="cloak-icon" id="cloakIcon0" alt="" /><span>Google Docs</span></div>
+                        <div class="cloak-option" data-cloak="1"><img class="cloak-icon" id="cloakIcon1" alt="" /><span>Google Classroom</span></div>
+                        <div class="cloak-option" data-cloak="2"><img class="cloak-icon" id="cloakIcon2" alt="" /><span>Google Drive</span></div>
+                    </div>
+                    <input type="text" class="cloak-input" id="cloakTitle" placeholder="Custom tab title (optional)" />
+                    <div class="muted" id="cloakStatus" style="margin-top: 12px;"></div>
+                </div>
+                <div class="tab-pane" id="pane-display">
+                    <div class="pane-header">Display</div>
+                    <div class="set-row"><div class="set-label">Custom theme<small>Pick two colors, then choose Custom in Appearance</small></div><div class="set-ctrl"><input type="color" id="c1" /><input type="color" id="c2" /></div></div>
+                    <div class="set-row"><div class="set-label">Interface size</div><div class="set-ctrl"><input type="range" id="uiSize" min="80" max="130" step="5" value="100" /><span class="muted" id="uiVal">100%</span></div></div>
+                    <div class="set-row"><div class="set-label">Animations<small>Turn these off if anything feels laggy</small></div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="animToggle" /><span class="slider"></span></label></div></div>
+                    <div class="set-row"><div class="set-label">Taskbar labels</div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="labelToggle" /><span class="slider"></span></label></div></div>
+                </div>
+                <div class="tab-pane" id="pane-general">
+                    <div class="pane-header">General</div>
+                    <div class="set-row"><div class="set-label">Name<small>Shown in the top left</small></div><div class="set-ctrl"><input type="text" class="set-input" id="nameInput" maxlength="24" /></div></div>
+                    <div class="set-row"><div class="set-label">Search engine<small>Used when you type words instead of a link</small></div><div class="set-ctrl"><select class="set-input" id="engineSel"><option value="google">Google</option><option value="duckduckgo">DuckDuckGo</option><option value="bing">Bing</option></select></div></div>
+                    <div class="set-row"><div class="set-label">24-hour clock</div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="is24" /><span class="slider"></span></label></div></div>
+                    <div class="set-row"><div class="set-label">Show seconds</div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="secs" /><span class="slider"></span></label></div></div>
+                    <div class="set-row"><div class="set-label">Open links in the in-page browser</div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="inPageSet" /><span class="slider"></span></label></div></div>
+                    <div class="set-row"><div class="set-label">Anti-close<small>Asks before leaving, closing or redirecting this tab</small></div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="antiClose" /><span class="slider"></span></label></div></div>
+                    <div class="set-row"><div class="set-label">Reset settings<small>Puts everything back to default</small></div><div class="set-ctrl"><button class="b-btn" id="resetBtn">Reset</button></div></div>
+                </div>
+                <button class="close-settings-btn" id="closeSettingsBtn">Close</button>
+            </div>
+        </div>
+        <div class="request-popup" id="requestPopup">
+            <div class="request-card" id="requestCard">
+                <h4>Request to add</h4>
+                <p>Want something added? Send it in with this form:</p>
+                <a class="request-url" href="https://forms.gle/wBynxVhWmkL8ednp6" target="_blank" rel="noopener noreferrer">https://forms.gle/wBynxVhWmkL8ednp6</a>
+                <button class="request-close" id="requestClose">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="top-nav">
+        <input type="text" class="top-search-bar" placeholder="https://..." id="topSearch" />
+    </div>
+
+    <div class="view active" id="view-home">
+        <div class="clock-container">
+            <h1 id="clock">00:00:00</h1>
+            <div class="clock-line"></div>
+        </div>
+        <div class="bottom-area">
+            <div class="search-group">
+                <input type="text" class="mid-search-bar" placeholder="Search the web..." id="midSearch" />
+            </div>
+            <label class="check"><input type="checkbox" id="inPageToggle" checked="checked" /><span>Open in in-page browser</span></label>
+            <div class="shortcuts">
+                <div class="shortcut-card" id="btnMusic">Music</div>
+                <div class="shortcut-card" id="btnDiscord">Discord</div>
+                <div class="shortcut-card" id="btnGitHub">GitHub</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="view" id="view-games">
+        <div class="panel">
+            <h2>Games</h2>
+            <div class="games-grid" id="gamesGrid"></div>
+            <div class="empty" id="gamesEmpty">Nothing here yet</div>
+        </div>
+        <div class="game-box" id="gameBox">
+            <div class="game-bar">
+                <div class="game-tab"><span class="game-tab-ico" id="gameTabIco"></span><span id="gameTitle">Game</span></div>
+                <div class="game-actions">
+                    <button class="b-btn" id="gameFull" title="Fullscreen (press Esc to exit)"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use id="gameFsUse" href="#i-expand"/></svg></button>
+                    <button class="b-btn" id="gameClose" title="Close"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-close"/></svg></button>
+                </div>
+            </div>
+            <div class="game-frame" id="gameFrame"><div class="game-loading">Loading...</div></div>
+        </div>
+    </div>
+
+    <div class="view" id="view-music">
+        <div class="am">
+            <div class="am-side">
+                <div class="am-search"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-search"/></svg><input type="text" id="amSearch" placeholder="Search saved or paste a link" /></div>
+                <div class="am-nav active" data-page="now"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-now"/></svg><span>Listen Now</span></div>
+                <div class="am-nav" data-page="library"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-list"/></svg><span>Library</span></div>
+                <div class="am-nav" data-page="queue"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-queue"/></svg><span>Queue</span></div>
+            </div>
+            <div class="am-main">
+                <div class="am-page active" id="amPage-now">
+                    <h2 class="am-title">Listen Now</h2>
+                    <div class="am-hero" id="amHero">
+                        <div class="am-hero-title">Bring your music in from SoundCloud</div>
+                        <div class="am-hero-sub">Paste a SoundCloud track or playlist link in the box on the left to play right away, or search through your saved/recent tracks.</div>
+                        <button class="b-btn" id="amOpenSC"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-ext"/></svg>Open SoundCloud</button>
+                    </div>
+                    <div id="amRecentWrap"><div class="am-h">Recently Played</div><div class="am-row" id="amRecent"></div></div>
+                    <div id="amLibWrap"><div class="am-h">Your Library</div><div class="am-row" id="amLibRow"></div></div>
+                </div>
+                <div class="am-page" id="amPage-search"><h2 class="am-title" id="amSearchTitle">Search</h2><div class="am-list" id="amSearchList"></div></div>
+                <div class="am-page" id="amPage-library"><h2 class="am-title">Library</h2><div class="am-list" id="amLibList"></div></div>
+                <div class="am-page" id="amPage-queue"><h2 class="am-title">Queue</h2><div class="am-list" id="amQueueList"></div></div>
+            </div>
+            <div class="am-player">
+                <div class="am-np"><div class="am-npart" id="amNpArt"></div><div class="am-nptext"><div class="am-npt" id="amNpTitle">Not playing</div><div class="am-npa" id="amNpArtist">&#160;</div></div></div>
+                <div class="am-mid">
+                    <div class="am-ctrls"><button class="am-ib" id="amPrev"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-prev"/></svg></button><button class="am-ib am-play" id="amPlay"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use id="amPlayUse" href="#i-play"/></svg></button><button class="am-ib" id="amNext"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-next"/></svg></button></div>
+                    <div class="am-prog"><span class="am-time" id="amCur">0:00</span><input type="range" id="amSeek" min="0" max="1000" value="0" /><span class="am-time" id="amDur">0:00</span></div>
+                </div>
+                <div class="am-right"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-vol"/></svg><input type="range" id="amVol" min="0" max="100" value="80" /><button class="am-ib" id="amExt" title="Open on SoundCloud"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-ext"/></svg></button></div>
+            </div>
+            <div class="am-toast" id="amToast"></div>
+            <div id="scHost"></div>
+        </div>
+    </div>
+
+    <div class="view" id="view-browser">
+        <div class="browser" id="browserBox">
+            <div class="b-chrome"><div class="b-chrome-inner">
+                <div class="b-tabs">
+                    <div class="tab-list" id="tabList"></div>
+                    <button class="b-btn b-newtab" id="newTabBtn" title="New tab"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-plus"/></svg></button>
+                </div>
+                <div class="b-bar">
+                    <button class="b-btn" id="browserReload" title="Reload"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-reload"/></svg></button>
+                    <input type="text" class="b-url" id="browserUrl" placeholder="Search or type a link" />
+                    <button class="b-btn" id="browserGo">Go</button>
+                    <button class="b-btn" id="browserProxy" title="Toggle Embed Bypass (for sites that block iframes)">Bypass: Off</button>
+                    <button class="b-btn" id="browserPopout" title="Open active tab in new window"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-ext"/></svg></button>
+                    <button class="b-btn" id="browserFull" title="Fullscreen"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use id="fsUse" href="#i-expand"/></svg></button>
+                    <button class="b-btn" id="barToggle" title="Hide bar"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-up"/></svg></button>
+                </div>
+                <div class="b-progress" id="bProgress"></div>
+            </div></div>
+            <div class="b-frames" id="bFrames"><div class="b-empty" id="bEmpty"><span>Type a link above to get started</span><span style="font-size:12px;opacity:0.7;">If a site refuses to connect, toggle "Bypass" in the bar above</span></div></div>
+            <button class="b-peek" id="bPeek" title="Show bar"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-down"/></svg></button>
+        </div>
+    </div>
+
+    <div class="taskbar">
+        <div class="task-btn active" data-view="home"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-home"/></svg>Home</div>
+        <div class="task-btn" data-view="games"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-games"/></svg>Games</div>
+        <div class="task-btn" data-view="music"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-music"/></svg>Music</div>
+        <div class="task-btn" data-view="browser"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-globe"/></svg>Browser</div>
+    </div>
+</div>
+</div>
+<script>
+function fitApp() {
+    var sc = Math.max(0.4, Math.min(window.innerWidth / 1682, window.innerHeight / 889) * (window.uiMult || 1));
+    var app = document.getElementById('app');
+    app.style.width = (window.innerWidth / sc) + 'px';
+    app.style.height = (window.innerHeight / sc) + 'px';
+    app.style.transform = 'scale(' + sc + ')';
+}
+window.addEventListener('resize', fitApp);
+fitApp();
+
+var SETTINGS_KEY = 'ashton_settings';
+var settings = { theme: 0, c1: '#1f1c2c', c2: '#24243e', ui: 100, anim: true, labels: true, name: '@aaashtonfr', is24: true, secs: true, engine: 'google', inPage: true, antiClose: true, cloakIdx: 0, customTitle: '' };
+(function () {
+    try { var saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); for (var key in saved) settings[key] = saved[key]; } catch (e) {}
+})();
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
+
+var ENGINES = {
+    google: 'https://www.google.com/search?igu=1&q=',
+    duckduckgo: 'https://duckduckgo.com/?q=',
+    bing: 'https://www.bing.com/search?q='
+};
+
+function updateClock() {
+    var c = document.getElementById('clock');
+    if (!c) return;
+    var o = { hour: '2-digit', minute: '2-digit', hour12: !settings.is24 };
+    if (settings.secs) o.second = '2-digit';
+    c.textContent = new Date().toLocaleTimeString(settings.is24 ? 'en-GB' : 'en-US', o);
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+var overlay = document.getElementById('settingsOverlay');
+var settingsWindow = document.getElementById('settingsWindow');
+
+document.getElementById('settingsBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    overlay.classList.add('open');
+});
+document.getElementById('closeSettingsBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    overlay.classList.remove('open');
+});
+overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) overlay.classList.remove('open');
+});
+settingsWindow.addEventListener('click', function (e) { e.stopPropagation(); });
+
+var sideTabs = document.querySelectorAll('.sidebar-tab');
+sideTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+        var target = this.getAttribute('data-tab');
+        sideTabs.forEach(function (t) { t.classList.remove('active'); });
+        this.classList.add('active');
+        document.querySelectorAll('.tab-pane').forEach(function (p) { p.classList.remove('active'); });
+        var pane = document.getElementById('pane-' + target);
+        if (pane) pane.classList.add('active');
+    });
+});
+
+var THEMES = [
+    "radial-gradient(circle at center, #111 0%, #050505 100%)",
+    "linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)",
+    "linear-gradient(135deg, #140526 0%, #25093e 50%, #43105c 100%)",
+    "linear-gradient(135deg, #1f1c2c 0%, #302b63 50%, #24243e 100%)",
+    "linear-gradient(135deg, #2b0a1e 0%, #5a1a2e 50%, #8a3a2a 100%)",
+    "linear-gradient(135deg, #0a1f12 0%, #12372a 50%, #1b4d3e 100%)",
+    "linear-gradient(135deg, #1a0505 0%, #3d0b0b 50%, #6b1414 100%)",
+    "linear-gradient(135deg, #141414 0%, #262626 50%, #3a3a3a 100%)"
+];
+var THEME_FADE = 900;
+var current = 0, fadeTimer = null;
+var dash = document.getElementById('mainDashboard');
+var fadeEl = document.getElementById('bgFade');
+function markActive(i) {
+    document.querySelectorAll('.theme-option').forEach(function (opt, index) {
+        opt.classList.toggle('active', index === i);
+    });
+}
+function commitTheme(i) {
+    dash.style.background = THEMES[i];
+    fadeEl.style.transition = 'none';
+    fadeEl.style.opacity = '0';
+}
+function setTheme(i) {
+    markActive(i);
+    if (i === current) return;
+    if (fadeTimer) { clearTimeout(fadeTimer); commitTheme(current); }
+    fadeEl.style.transition = 'none';
+    fadeEl.style.opacity = '0';
+    fadeEl.style.background = THEMES[i];
+    void fadeEl.offsetWidth;
+    fadeEl.style.transition = 'opacity ' + THEME_FADE + 'ms ease-in-out';
+    fadeEl.style.opacity = '1';
+    current = i;
+    settings.theme = i; saveSettings();
+    fadeTimer = setTimeout(function () { commitTheme(i); fadeTimer = null; }, THEME_FADE + 20);
+}
+
+function svgIcon(svg) { return 'data:image/svg+xml,' + encodeURIComponent(svg); }
+var ICON_DOCS = svgIcon("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M8 3h12l6 6v20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z' fill='#4285F4'/><path d='M20 3l6 6h-5a1 1 0 0 1-1-1z' fill='#A1C2FA'/><rect x='11' y='15' width='10' height='2' fill='#fff'/><rect x='11' y='19' width='10' height='2' fill='#fff'/><rect x='11' y='23' width='7' height='2' fill='#fff'/></svg>");
+var ICON_CLASSROOM = svgIcon("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='5' width='26' height='22' rx='3' fill='#0F9D58'/><rect x='6' y='8' width='20' height='16' rx='1' fill='#57BB8A'/><circle cx='16' cy='14' r='3' fill='#FFD54F'/><path d='M9 24c0-4 3-6 7-6s7 2 7 6z' fill='#FFD54F'/></svg>");
+var ICON_DRIVE = svgIcon("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M11 4h10l10 17H21z' fill='#FFBA00'/><path d='M11 4L1 21l5 8 10-17z' fill='#0066DA'/><path d='M6 29h20l5-8H11z' fill='#00AC47'/></svg>");
+var CLOAKS = [
+    { title: "Google Docs", icon: ICON_DOCS },
+    { title: "Google Classroom", icon: ICON_CLASSROOM },
+    { title: "Google Drive", icon: ICON_DRIVE }
+];
+var cloakIdx = settings.cloakIdx || 0, customTitle = settings.customTitle || "";
+function cloakTitle() { return customTitle || CLOAKS[cloakIdx].title; }
+var XHTML = 'http://www.w3.org/1999/xhtml';
+function el(tag, cls, text) {
+    var e = document.createElementNS(XHTML, tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+}
+function $(id) { return document.getElementById(id); }
+
+// Views + taskbar
+var VIEWS = ['home', 'games', 'music', 'browser'];
+var currentView = 'home', viewTimer = null;
+function markTaskbar() {
+    document.querySelectorAll('.task-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === currentView); });
+}
+function settleViews() {
+    VIEWS.forEach(function (v) { var e = $('view-' + v); e.classList.remove('leaving'); e.classList.toggle('active', v === currentView); });
+}
+function showView(name) {
+    if (name === currentView) return;
+    if (name === 'browser' && !tabs.length) newTab();
+    clearTimeout(viewTimer);
+    settleViews();
+    var out = $('view-' + currentView);
+    currentView = name;
+    markTaskbar();
+    out.classList.add('leaving');
+    viewTimer = setTimeout(settleViews, 170);
+}
+document.querySelectorAll('.task-btn').forEach(function (b) {
+    b.addEventListener('click', function () { showView(this.getAttribute('data-view')); });
+});
+
+// In-page browser
+function normalize(val) {
+    var url = val.trim();
+    if (!url) return '';
+    if (url.indexOf('.') === -1 || url.indexOf(' ') !== -1) return (ENGINES[settings.engine] || ENGINES.google) + encodeURIComponent(url);
+    if (!/^https?:\/\//i.test(url)) return 'https://' + url;
+    return url;
+}
+var SVGNS = 'http://www.w3.org/2000/svg';
+function icon(name) {
+    var sv = document.createElementNS(SVGNS, 'svg');
+    sv.setAttribute('class', 'ico');
+    var u = document.createElementNS(SVGNS, 'use');
+    u.setAttribute('href', '#i-' + name);
+    sv.appendChild(u);
+    return sv;
+}
+var tabs = [], activeTab = null, MAX_TABS = 8, useProxy = false;
+function hostOf(url) { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; } }
+function progStart() {
+    var b = $('bProgress');
+    b.style.transition = 'none'; b.style.opacity = '1'; b.style.transform = 'scaleX(0)';
+    void b.offsetWidth;
+    b.style.transition = 'transform 2.5s cubic-bezier(0.1,0.7,0.3,1)';
+    b.style.transform = 'scaleX(0.85)';
+}
+function progDone() {
+    var b = $('bProgress');
+    b.style.transition = 'transform 0.2s ease, opacity 0.4s ease 0.2s';
+    b.style.transform = 'scaleX(1)'; b.style.opacity = '0';
+}
+function syncActive() {
+    tabs.forEach(function (t) { var on = t === activeTab; t.el.classList.toggle('on', on); t.frame.classList.toggle('on', on); });
+    $('browserUrl').value = activeTab ? activeTab.url : '';
+    $('bEmpty').style.display = (activeTab && activeTab.url) ? 'none' : 'flex';
+}
+function selectTab(t) { activeTab = t; syncActive(); }
+function finishLoad(t) {
+    clearTimeout(t.loadTimer);
+    if (!t.url) return;
+    t.frame.classList.add('loaded');
+    if (t === activeTab) progDone();
+}
+function loadProxiedHtml(t, url) {
+    var proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+    fetch(proxyUrl).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.text();
+    }).then(function (html) {
+        if (t.url !== url) return;
+        var baseTag = '<base href="' + url.replace(/"/g, '&quot;') + '">';
+        var injected = /<head[^>]*>/i.test(html)
+            ? html.replace(/<head[^>]*>/i, function (m) { return m + baseTag; })
+            : baseTag + html;
+        t.frame.removeAttribute('src');
+        t.frame.srcdoc = injected;
+        finishLoad(t);
+    }).catch(function () {
+        if (t.url !== url) return;
+        t.frame.removeAttribute('srcdoc');
+        t.frame.src = url;
+        finishLoad(t);
+    });
+}
+function navigate(t, url) {
+    t.url = url;
+    t.titleEl.textContent = hostOf(url);
+    t.frame.classList.remove('loaded');
+    clearTimeout(t.loadTimer);
+    t.loadTimer = setTimeout(function () { finishLoad(t); }, 6000);
+    if (t === activeTab) { progStart(); syncActive(); }
+    if (useProxy) {
+        loadProxiedHtml(t, url);
+    } else {
+        t.frame.removeAttribute('srcdoc');
+        t.frame.src = url;
+    }
+}
+function newTab(url) {
+    if (tabs.length >= MAX_TABS) return activeTab;
+    var t = { url: '' };
+    t.frame = el('iframe');
+    t.frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals');
+    t.frame.setAttribute('allow', 'autoplay; fullscreen; clipboard-write; encrypted-media');
+    t.frame.addEventListener('load', function () { finishLoad(t); });
+    t.el = el('div', 'b-tab');
+    t.titleEl = el('span', 't-title', 'New tab');
+    t.closeEl = el('span', 't-close');
+    t.closeEl.appendChild(icon('close'));
+    t.el.appendChild(t.titleEl);
+    t.el.appendChild(t.closeEl);
+    t.el.addEventListener('click', function () { selectTab(t); });
+    t.closeEl.addEventListener('click', function (e) { e.stopPropagation(); closeTab(t); });
+    $('tabList').appendChild(t.el);
+    $('bFrames').appendChild(t.frame);
+    tabs.push(t);
+    selectTab(t);
+    if (url) navigate(t, url);
+    return t;
+}
+function closeTab(t) {
+    if (t.closing) return;
+    t.closing = true;
+    var i = tabs.indexOf(t);
+    tabs.splice(i, 1);
+    t.el.classList.add('closing');
+    if (t.frame.parentNode) t.frame.parentNode.removeChild(t.frame);
+    if (t === activeTab) {
+        if (tabs.length) selectTab(tabs[Math.min(i, tabs.length - 1)]);
+        else { activeTab = null; syncActive(); showView('home'); }
+    }
+    setTimeout(function () { if (t.el.parentNode) t.el.parentNode.removeChild(t.el); }, 260);
+}
+function openInBrowser(url) {
+    var t = (activeTab && !activeTab.url) ? activeTab : newTab();
+    navigate(t, url);
+    showView('browser');
+}
+function launch(val) {
+    var url = normalize(val);
+    if (!url) return;
+    if ($('inPageToggle').checked) openInBrowser(url);
+    else window.open(url, '_blank', 'noopener');
+}
+function goActive(val) {
+    var u = normalize(val);
+    if (!u) return;
+    if (!activeTab) newTab();
+    navigate(activeTab, u);
+}
+$('browserGo').addEventListener('click', function () { goActive($('browserUrl').value); });
+$('browserUrl').addEventListener('keydown', function (e) { if (e.key === 'Enter') goActive(this.value); });
+$('browserReload').addEventListener('click', function () { if (activeTab && activeTab.url) navigate(activeTab, activeTab.url); });
+$('newTabBtn').addEventListener('click', function () { newTab(); $('browserUrl').focus(); });
+$('browserProxy').addEventListener('click', function () {
+    useProxy = !useProxy;
+    this.textContent = 'Bypass: ' + (useProxy ? 'On' : 'Off');
+    this.classList.toggle('active', useProxy);
+    if (activeTab && activeTab.url) navigate(activeTab, activeTab.url);
+});
+$('browserPopout').addEventListener('click', function () {
+    if (activeTab && activeTab.url) window.open(activeTab.url, '_blank', 'noopener');
+});
+$('barToggle').addEventListener('click', function () { $('browserBox').classList.add('bar-hidden'); });
+$('bPeek').addEventListener('click', function () { $('browserBox').classList.remove('bar-hidden'); });
+$('browserFull').addEventListener('click', function () {
+    var box = $('browserBox');
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (box.requestFullscreen) box.requestFullscreen();
+});
+document.addEventListener('fullscreenchange', function () {
+    $('fsUse').setAttribute('href', document.fullscreenElement === $('browserBox') ? '#i-collapse' : '#i-expand');
+});
+
+$('btnMusic').addEventListener('click', function () { showView('music'); });
+$('btnDiscord').addEventListener('click', function () { launch('https://discord.com'); });
+$('btnGitHub').addEventListener('click', function () { launch('https://github.com'); });
+['midSearch', 'topSearch'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') launch(e.target.value); });
+});
+
+// Games page
+var RETRO_BOWL_HTML = "\u003c!DOCTYPE html>\n\n\n\u003c!-- Ultimate Game Stash file--> \n\u003c!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->\n\n\n\n\u003chtml lang=\"en\">\n  \u003chead> \n    \u003cbase href=\"https://cdn.jsdelivr.net/gh/selenite-cc/selenite-old@9c743188888af0986c8c7b293dbac8f9e421a4ee/retrobowl/\">\n \u003clink rel=\"icon\" type=\"image/x-icon\" href=\"retrobowl.ico\" />\n \n\n    \u003c!-- Generated by GameMaker:Studio http://www.yoyogames.com/gamemaker/studio -->\n    \u003cmeta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    \u003cmeta http-equiv=\"pragma\" content=\"no-cache\" />\n    \u003cmeta name=\"apple-mobile-web-app-capable\" content=\"yes\" />\n    \u003cmeta\n      name=\"viewport\"\n      content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0\"\n    />\n    \u003cmeta\n      name=\"apple-mobile-web-app-status-bar-style\"\n      content=\"black-translucent\"\n    />\n    \u003cmeta charset=\"utf-8\" />\n\n    \u003c!-- Set the title bar of the page -->\n    \u003ctitle>Retro Bowl\u003c/title>\n\n    \u003c!-- Set the background colour of the document -->\n    \u003cstyle>\n      html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }\n      #gm4html5_div_id { position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); margin: 0 !important; }\n      #gm4html5_div_id canvas { display: block; width: var(--gw, 960px) !important; height: var(--gh, 540px) !important; }\n\n      body {\n        background: #000;\n        color: #cccccc;\n        margin: 0px;\n        padding: 0px;\n        border: 0px;\n      }\n      canvas {\n        image-rendering: optimizeSpeed;\n        -webkit-interpolation-mode: nearest-neighbor;\n        -ms-touch-action: none;\n        margin: 0px;\n        padding: 0px;\n        border: 0px;\n      }\n      :-webkit-full-screen #canvas {\n        width: 100%;\n        height: 100%;\n      }\n      div.gm4html5_div_class {\n        margin: 0px;\n        padding: 0px;\n        border: 0px;\n      }\n      /* START - Login Dialog Box */\n      div.gm4html5_login {\n        padding: 20px;\n        position: absolute;\n        border: solid 2px #000000;\n        background-color: #404040;\n        color: #00ff00;\n        border-radius: 15px;\n        box-shadow: #101010 20px 20px 40px;\n      }\n      div.gm4html5_cancel_button {\n        float: right;\n      }\n      div.gm4html5_login_button {\n        float: left;\n      }\n      div.gm4html5_login_header {\n        text-align: center;\n      }\n      /* END - Login Dialog Box */\n      :-webkit-full-screen {\n        width: 100%;\n        height: 100%;\n      }\n    \u003c/style>\n  \u003c/head>\n\n  \u003cbody>\n    \u003cdiv class=\"gm4html5_div_class\" id=\"gm4html5_div_id\">\n      \u003cimg\n        src=\"html5game/splash.png\"\n        id=\"GM4HTML5_loadingscreen\"\n        alt=\"GameMaker:HTML5 loading screen\"\n        style=\"display: none\"\n      />\n      \u003c!-- Create the canvas element the game draws to -->\n      \u003ccanvas id=\"canvas\" width=\"960\" height=\"540\">\n        \u003cp>Your browser doesn't support HTML5 canvas.\u003c/p>\n      \u003c/canvas>\n    \u003c/div>\n\n    \u003c!-- Run the game code -->\n    \u003cscript>\n(function () {\n  var noop = function () {};\n  window.PokiSDK_OK = true; window.PokiSDK_loadState = 0;\n  window.PokiSDK = window.PokiSDK || {\n    init: function () { return Promise.resolve(); }, setDebug: noop, gameLoadingStart: noop, gameLoadingProgress: noop, gameLoadingFinished: noop,\n    gameplayStart: noop, gameplayStop: noop, happyTime: noop, captureError: noop, setPlayerAge: noop, enableEventTracking: noop,\n    commercialBreak: function () { return Promise.resolve(); }, rewardedBreak: function () { return Promise.resolve(true); }\n  };\n})();\n\u003c/script>\n    \u003cscript\n      type=\"text/javascript\"\n      src=\"html5game/RetroBowl.js?WAEAC=1633155445\"\n    >\u003c/script>\n    \u003cscript>\n      window.onload = GameMaker_Init;\n    \u003c/script>\n   \n   \u003cscript>\n(function () {\n  function fit() {\n    var s = Math.min(window.innerWidth / 960, window.innerHeight / 540);\n    if (!(s > 0)) return;\n    var r = document.documentElement.style;\n    r.setProperty('--gw', Math.floor(960 * s) + 'px');\n    r.setProperty('--gh', Math.floor(540 * s) + 'px');\n  }\n  fit();\n  window.addEventListener('resize', fit);\n  setInterval(fit, 500);\n})();\n\u003c/script>\n  \u003c/body>\n\u003c/html>";
+var RETRO_BOWL_ICON = 'https://cdn.jsdelivr.net/gh/selenite-cc/selenite-old@9c743188888af0986c8c7b293dbac8f9e421a4ee/retrobowl/retrobowl.ico';
+
+var GAMES = [
+    { name: 'Retro Bowl', icon: RETRO_BOWL_ICON, fallback: 'football', srcdoc: RETRO_BOWL_HTML }
+    // regular link games still work too: { name: 'Something', url: 'https://example.com' }
+];
+
+function svgEl(tag, attrs) {
+    var n = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+}
+function footballIcon() {
+    var s = svgEl('svg', { viewBox: '0 0 64 64', preserveAspectRatio: 'xMidYMid slice' });
+    s.appendChild(svgEl('rect', { width: 64, height: 64, fill: '#2f9e44' }));
+    for (var i = 0; i < 4; i++) s.appendChild(svgEl('rect', { x: 0, y: i * 16, width: 64, height: 8, fill: '#38ad4f' }));
+    var g = svgEl('g', { transform: 'rotate(-35 32 32)' });
+    g.appendChild(svgEl('ellipse', { cx: 32, cy: 32, rx: 23, ry: 14, fill: '#9a5524', stroke: '#2e1606', 'stroke-width': 3 }));
+    g.appendChild(svgEl('line', { x1: 21, y1: 32, x2: 43, y2: 32, stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+    [24, 28, 32, 36, 40].forEach(function (x) { g.appendChild(svgEl('line', { x1: x, y1: 27.5, x2: x, y2: 36.5, stroke: '#fff', 'stroke-width': 2, 'stroke-linecap': 'round' })); });
+    s.appendChild(g);
+    return s;
+}
+// puts the game's icon into a holder, falling back to the drawn football if the image can't load
+function fillIcon(holder, g) {
+    holder.textContent = '';
+    if (!g.icon) { holder.appendChild(footballIcon()); return; }
+    var img = el('img');
+    img.alt = '';
+    img.draggable = false;
+    img.onerror = function () { holder.textContent = ''; holder.appendChild(footballIcon()); };
+    img.src = g.icon;
+    holder.appendChild(img);
+}
+
+var activeGame = null, gameIframe = null;
+function openGame(g) {
+    if (activeGame === g && gameIframe) return;
+    closeGame();
+    activeGame = g;
+    $('gameTitle').textContent = g.name;
+    fillIcon($('gameTabIco'), g);
+    var f = el('iframe');
+    f.setAttribute('allow', 'autoplay *; fullscreen *; gamepad *; clipboard-write *');
+    f.setAttribute('title', g.name);
+    f.addEventListener('load', function () {
+        f.classList.add('loaded');
+        try { f.contentWindow.focus(); } catch (e) {}
+    });
+    f.srcdoc = g.srcdoc;
+    $('gameFrame').appendChild(f);
+    gameIframe = f;
+    $('gameBox').classList.add('open');
+    $('view-games').classList.add('playing');
+}
+function closeGame() {
+    if (document.fullscreenElement === $('gameBox') && document.exitFullscreen) document.exitFullscreen();
+    if (gameIframe && gameIframe.parentNode) gameIframe.parentNode.removeChild(gameIframe); // kills the game + its audio
+    gameIframe = null;
+    activeGame = null;
+    $('gameBox').classList.remove('open');
+    $('view-games').classList.remove('playing');
+}
+$('gameClose').addEventListener('click', closeGame);
+$('gameFull').addEventListener('click', function () {
+    var box = $('gameBox');
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (box.requestFullscreen) box.requestFullscreen();
+});
+document.addEventListener('fullscreenchange', function () {
+    var inGame = document.fullscreenElement === $('gameBox');
+    $('gameFsUse').setAttribute('href', inGame ? '#i-collapse' : '#i-expand');
+    if (gameIframe) { try { gameIframe.contentWindow.focus(); } catch (e) {} }
+});
+
+GAMES.forEach(function (g) {
+    var card = el('div', 'game-card');
+    var ico = el('div', 'game-ico');
+    fillIcon(ico, g);
+    card.appendChild(ico);
+    card.appendChild(el('span', '', g.name));
+    card.addEventListener('click', function () {
+        if (g.srcdoc) openGame(g);
+        else if (g.url) launch(g.url);
+    });
+    $('gamesGrid').appendChild(card);
+});
+$('gamesEmpty').style.display = GAMES.length ? 'none' : 'block';
+
+// Music: Apple Music style UI + SoundCloud Widget + oEmbed Metadata & Instant Playback
+var LIB_KEY = 'ashton_library';
+var library = [], recents = [], queue = [], qi = -1, widget = null;
+var curMs = 0, seeking = false, volume = 80, toastTimer = null;
+try {
+    library = JSON.parse(localStorage.getItem(LIB_KEY) || '[]');
+    recents = JSON.parse(localStorage.getItem(LIB_KEY + '_recent') || '[]');
+} catch (e) {}
+function saveLib() {
+    try { localStorage.setItem(LIB_KEY, JSON.stringify(library)); localStorage.setItem(LIB_KEY + '_recent', JSON.stringify(recents)); } catch (e) {}
+}
+function toast(msg) {
+    var t = $('amToast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+function fmt(ms) {
+    if (!ms) return '0:00';
+    var t = Math.floor(ms / 1000), m = Math.floor(t / 60), sec = t % 60;
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+function toTrack(snd) {
+    var art = snd.artwork_url || (snd.user && snd.user.avatar_url) || '';
+    return { url: snd.permalink_url, title: snd.title, artist: snd.user ? snd.user.username : '', art: art.replace('-large', '-t300x300'), dur: snd.duration || 0 };
+}
+function fallbackTrackFromUrl(rawUrl) {
+    var clean = rawUrl.split('?')[0].replace(/\/+$/, '');
+    var parts = clean.split('/').filter(Boolean);
+    var slug = parts.length ? parts[parts.length - 1].replace(/[-_]+/g, ' ') : 'SoundCloud Track';
+    var artist = parts.length >= 2 ? parts[parts.length - 2].replace(/[-_]+/g, ' ') : 'SoundCloud';
+    var title = slug.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    return { url: clean, title: title, artist: artist, art: '', dur: 0 };
+}
+function card(t, list, i) {
+    var c = el('div', 'am-card'), art = el('div', 'am-art'), badge = el('div', 'am-playbadge');
+    if (t.art) art.style.backgroundImage = 'url("' + t.art + '")';
+    badge.appendChild(icon('play'));
+    art.appendChild(badge);
+    c.appendChild(art);
+    c.appendChild(el('div', 'am-ct', t.title));
+    c.appendChild(el('div', 'am-cs', t.artist));
+    c.addEventListener('click', function () { playFrom(list, i); });
+    return c;
+}
+function rowItem(t, list, i, removable) {
+    var r = el('div', 'am-ri' + (queue[qi] && queue[qi].url === t.url ? ' active' : ''));
+    var art = el('div', 'am-ria'), tx = el('div', 'am-rit');
+    if (t.art) art.style.backgroundImage = 'url("' + t.art + '")';
+    tx.appendChild(el('div', 'am-rt', t.title));
+    tx.appendChild(el('div', 'am-ra', t.artist));
+    r.appendChild(art);
+    r.appendChild(tx);
+    r.appendChild(el('div', 'am-rd', fmt(t.dur)));
+    if (removable) {
+        var x = el('span', 'am-rm');
+        x.appendChild(icon('close'));
+        x.addEventListener('click', function (e) { e.stopPropagation(); library = library.filter(function (l) { return l.url !== t.url; }); saveLib(); renderAll(); });
+        r.appendChild(x);
+    }
+    r.addEventListener('click', function () { playFrom(list, i); });
+    return r;
+}
+function fill(id, list, kind, removable, emptyText) {
+    var box = $(id);
+    box.textContent = '';
+    if (!list.length && emptyText) box.appendChild(el('div', 'am-empty', emptyText));
+    list.forEach(function (t, i) { box.appendChild(kind === 'card' ? card(t, list, i) : rowItem(t, list, i, removable)); });
+}
+function renderAll() {
+    fill('amRecent', recents, 'card');
+    fill('amLibRow', library.slice(0, 12), 'card');
+    fill('amLibList', library, 'row', true, 'Your library is empty');
+    fill('amQueueList', queue, 'row', false, 'Nothing in the queue');
+    $('amHero').style.display = library.length ? 'none' : 'block';
+    $('amRecentWrap').style.display = recents.length ? 'block' : 'none';
+    $('amLibWrap').style.display = library.length ? 'block' : 'none';
+}
+function setPlaying(on) { $('amPlayUse').setAttribute('href', on ? '#i-pause' : '#i-play'); }
+function updateProg() {
+    var dur = (queue[qi] && queue[qi].dur) || 0;
+    $('amCur').textContent = fmt(curMs);
+    $('amDur').textContent = fmt(dur);
+    if (!seeking) $('amSeek').value = dur ? Math.min(1000, (curMs / dur) * 1000) : 0;
+}
+function setNow() {
+    var t = queue[qi];
+    if (!t) return;
+    $('amNpTitle').textContent = t.title;
+    $('amNpArtist').textContent = t.artist;
+    $('amNpArt').style.backgroundImage = t.art ? 'url("' + t.art + '")' : 'none';
+    curMs = 0;
+    updateProg();
+    renderAll();
+}
+function noteRecent(t) {
+    recents = recents.filter(function (r) { return r.url !== t.url; });
+    recents.unshift(t);
+    recents = recents.slice(0, 12);
+    saveLib();
+    renderAll();
+}
+function setupWidget() {
+    var E = SC.Widget.Events;
+    [E.PLAY, E.PAUSE, E.FINISH, E.PLAY_PROGRESS].forEach(function (ev) { widget.unbind(ev); });
+    widget.bind(E.PLAY, function () { setPlaying(true); });
+    widget.bind(E.PAUSE, function () { setPlaying(false); });
+    widget.bind(E.FINISH, function () { setPlaying(false); playIndex(qi + 1); });
+    widget.bind(E.PLAY_PROGRESS, function (d) {
+        curMs = d.currentPosition;
+        if (queue[qi] && !queue[qi].dur && widget.getDuration) {
+            widget.getDuration(function (ms) {
+                if (ms && queue[qi]) { queue[qi].dur = ms; saveLib(); }
+            });
+        }
+        updateProg();
+    });
+    widget.setVolume(volume);
+}
+function withWidget(url, auto, cb) {
+    if (!window.SC || !SC.Widget) { toast('The SoundCloud player could not load'); return; }
+    var opts = 'auto_play=' + auto + '&show_artwork=false&hide_related=true&show_comments=false&visual=false';
+    if (!widget) {
+        var f = el('iframe', 'sc-frame');
+        f.setAttribute('allow', 'autoplay');
+        f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url) + '&' + opts;
+        $('scHost').appendChild(f);
+        widget = SC.Widget(f);
+        widget.bind(SC.Widget.Events.READY, function () { widget.unbind(SC.Widget.Events.READY); setupWidget(); if (cb) cb(); });
+    } else {
+        widget.load(url, { auto_play: auto, show_artwork: false, hide_related: true, show_comments: false, visual: false, callback: function () { setupWidget(); if (cb) cb(); } });
+    }
+}
+function playIndex(i) {
+    if (!queue.length) return;
+    qi = (i + queue.length) % queue.length;
+    var t = queue[qi];
+    setNow();
+    noteRecent(t);
+    withWidget(t.url, true, function () { widget.play(); });
+}
+function playFrom(list, i) { queue = list.slice(); playIndex(i); }
+
+function upsertTrack(track) {
+    var existing = library.find(function (l) { return l.url === track.url; });
+    if (!existing) library.push(track);
+    else {
+        if (track.title && track.title !== 'Soundcloud Track') existing.title = track.title;
+        if (track.artist && track.artist !== 'Soundcloud') existing.artist = track.artist;
+        if (track.art) existing.art = track.art;
+        if (track.dur) existing.dur = track.dur;
+    }
+    recents = recents.map(function (r) {
+        return r.url === track.url ? Object.assign({}, r, existing || track) : r;
+    });
+    saveLib();
+    renderAll();
+}
+
+function hydrateOembed(fullUrl) {
+    var oembedUrl = 'https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(fullUrl);
+    fetch(oembedUrl).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+        if (!data) return;
+        var updated = {
+            url: fullUrl,
+            title: data.title || undefined,
+            artist: data.author_name || undefined,
+            art: data.thumbnail_url ? data.thumbnail_url.replace('-large', '-t300x300') : undefined
+        };
+        upsertTrack(updated);
+        if (queue[qi] && queue[qi].url === fullUrl) {
+            queue[qi] = Object.assign({}, queue[qi], updated);
+            setNow();
+        }
+    }).catch(function () {});
+}
+
+function addByUrl(rawUrl) {
+    var fullUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : 'https://' + rawUrl;
+    var instant = fallbackTrackFromUrl(fullUrl);
+    upsertTrack(instant);
+    queue = [instant];
+    qi = 0;
+    setNow();
+    noteRecent(instant);
+    withWidget(fullUrl, true, function () {
+        widget.play();
+        widget.getCurrentSound(function (snd) {
+            if (!snd) return;
+            var meta = toTrack(snd);
+            if (!meta.url) meta.url = fullUrl;
+            upsertTrack(meta);
+            if (queue[qi] && queue[qi].url === fullUrl) {
+                queue[qi] = Object.assign({}, queue[qi], meta);
+                setNow();
+            }
+        });
+    });
+    hydrateOembed(fullUrl);
+    toast('Playing ' + instant.title);
+}
+
+function showPage(pg) {
+    document.querySelectorAll('.am-nav').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-page') === pg); });
+    document.querySelectorAll('.am-page').forEach(function (p) { p.classList.toggle('active', p.id === 'amPage-' + pg); });
+}
+
+function runSearch(q) {
+    var list = $('amSearchList');
+    $('amSearchTitle').textContent = 'Search: "' + q + '"';
+    list.textContent = '';
+    showPage('search');
+
+    var ql = q.toLowerCase();
+    var combined = library.concat(recents).filter(function (item, idx, arr) {
+        return arr.findIndex(function (x) { return x.url === item.url; }) === idx;
+    });
+    var matches = combined.filter(function (t) {
+        return (t.title && t.title.toLowerCase().indexOf(ql) !== -1) ||
+               (t.artist && t.artist.toLowerCase().indexOf(ql) !== -1);
+    });
+
+    if (matches.length) {
+        matches.forEach(function (t, i) { list.appendChild(rowItem(t, matches, i, true)); });
+        return;
+    }
+
+    var msg = el('div', 'am-empty');
+    msg.textContent = 'SoundCloud blocks direct search requests in embedded pages. Paste a SoundCloud track link in the search box above, or open SoundCloud search in a new tab: ';
+    var link = el('a', '', 'Search "' + q + '" on SoundCloud');
+    link.href = 'https://soundcloud.com/search?q=' + encodeURIComponent(q);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.style.color = '#fa2d48';
+    link.style.textDecoration = 'underline';
+    msg.appendChild(link);
+    list.appendChild(msg);
+}
+
+$('amSearch').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    e.stopPropagation();
+    var v = this.value.trim();
+    if (!v) return;
+    if (/soundcloud\.com/i.test(v)) {
+        addByUrl(v);
+        this.value = '';
+    } else {
+        runSearch(v);
+    }
+});
+document.querySelectorAll('.am-nav').forEach(function (n) {
+    n.addEventListener('click', function () { showPage(n.getAttribute('data-page')); });
+});
+$('amPlay').addEventListener('click', function () {
+    if (!widget || qi < 0) { if (library.length) playFrom(library, 0); else toast('Add a song first'); return; }
+    widget.toggle();
+});
+$('amNext').addEventListener('click', function () { playIndex(qi + 1); });
+$('amPrev').addEventListener('click', function () { if (curMs > 3000 && widget) widget.seekTo(0); else playIndex(qi - 1); });
+$('amSeek').addEventListener('input', function () { seeking = true; var dur = (queue[qi] && queue[qi].dur) || 0; $('amCur').textContent = fmt((this.value / 1000) * dur); });
+$('amSeek').addEventListener('change', function () { var dur = (queue[qi] && queue[qi].dur) || 0; if (widget && dur) widget.seekTo((this.value / 1000) * dur); seeking = false; });
+$('amVol').addEventListener('input', function () { volume = +this.value; if (widget) widget.setVolume(volume); });
+$('amExt').addEventListener('click', function () {
+    var u = queue[qi] ? queue[qi].url : 'https://soundcloud.com';
+    if ($('inPageToggle').checked) openInBrowser(u);
+    else window.open(u, '_blank', 'noopener');
+});
+$('amOpenSC').addEventListener('click', function () {
+    if ($('inPageToggle').checked) openInBrowser('https://soundcloud.com');
+    else window.open('https://soundcloud.com', '_blank', 'noopener');
+});
+renderAll();
+
+// Ripple on click
+var RIP = '.shortcut-card, .game-card, .task-btn, .b-btn, .close-settings-btn, .cloak-option, .theme-option, .track, .sidebar-tab, .b-tab, .request-url';
+document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest(RIP) : null;
+    if (!t) return;
+    var r = t.getBoundingClientRect(), k = (t.offsetWidth ? r.width / t.offsetWidth : 1) || 1;
+    var d = el('span', 'ripple');
+    d.style.left = ((e.clientX - r.left) / k) + 'px';
+    d.style.top = ((e.clientY - r.top) / k) + 'px';
+    t.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 650);
+});
+
+// Clock parallax
+var pRaf = false, pX = 0, pY = 0;
+dash.addEventListener('mousemove', function (e) {
+    pX = (e.clientX / window.innerWidth - 0.5) * 2;
+    pY = (e.clientY / window.innerHeight - 0.5) * 2;
+    if (pRaf) return;
+    pRaf = true;
+    requestAnimationFrame(function () {
+        pRaf = false;
+        var c = document.querySelector('.clock-container');
+        c.style.setProperty('--mx', pX.toFixed(3));
+        c.style.setProperty('--my', pY.toFixed(3));
+    });
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function (e) {
+    var tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+    if (e.key === '/' && tag !== 'input') { e.preventDefault(); $('topSearch').focus(); }
+    if (e.key === 'Escape') {
+        if (reqPopup.classList.contains('open')) reqPopup.classList.remove('open');
+        else overlay.classList.remove('open');
+    }
+});
+
+// Tab Cloaking
+function applyCloak() {
+    var t = cloakTitle();
+    settings.cloakIdx = cloakIdx; settings.customTitle = customTitle; saveSettings();
+    try { document.getElementById('svgTitle').textContent = t; } catch (e) {}
+    try { document.title = t; } catch (e) {}
+    try {
+        var fav = document.getElementById('cloakFavicon');
+        if (fav) { fav.setAttribute('href', CLOAKS[cloakIdx].icon); fav.setAttribute('type', 'image/svg+xml'); }
+    } catch (e) {}
+    var st = document.getElementById('cloakStatus');
+    if (st) st.textContent = 'This tab will show as "' + t + '"';
+}
+var cloakOpts = document.querySelectorAll('.cloak-option');
+cloakOpts.forEach(function (o) {
+    o.addEventListener('click', function () {
+        cloakIdx = parseInt(this.getAttribute('data-cloak'), 10);
+        cloakOpts.forEach(function (x) { x.classList.remove('active'); });
+        this.classList.add('active');
+        applyCloak();
+    });
+});
+document.getElementById('cloakTitle').addEventListener('input', function (e) {
+    customTitle = e.target.value.trim();
+    applyCloak();
+});
+applyCloak();
+
+CLOAKS.forEach(function (c, i) { var el = document.getElementById('cloakIcon' + i); if (el) el.src = c.icon; });
+
+var reqPopup = document.getElementById('requestPopup');
+document.getElementById('requestBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    document.getElementById('requestCard').style.background = THEMES[current];
+    var btn = this;
+    btn.classList.remove('tap'); void btn.offsetWidth; btn.classList.add('tap');
+    reqPopup.classList.add('open');
+});
+document.getElementById('requestClose').addEventListener('click', function () { reqPopup.classList.remove('open'); });
+reqPopup.addEventListener('click', function (e) { if (e.target === reqPopup) reqPopup.classList.remove('open'); });
+
+// Settings
+function customGradient() { return 'linear-gradient(135deg, ' + settings.c1 + ' 0%, ' + settings.c2 + ' 100%)'; }
+function setCustomVars() { var r = document.documentElement.style; r.setProperty('--cc1', settings.c1); r.setProperty('--cc2', settings.c2); }
+function applyLooks() {
+    $('app').classList.toggle('no-anim', !settings.anim);
+    $('app').classList.toggle('hide-labels', !settings.labels);
+}
+function bindSwitch(id, key, after) {
+    var e = $(id);
+    e.checked = !!settings[key];
+    e.addEventListener('change', function () { settings[key] = e.checked; saveSettings(); if (after) after(); });
+}
+THEMES[8] = customGradient();
+setCustomVars();
+if (settings.theme >= 0 && settings.theme < THEMES.length) { current = settings.theme; dash.style.background = THEMES[current]; }
+$('brandName').textContent = settings.name;
+window.uiMult = settings.ui / 100;
+fitApp();
+applyLooks();
+updateClock();
+
+$('c1').value = settings.c1;
+$('c2').value = settings.c2;
+['c1', 'c2'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+        settings[id] = this.value;
+        saveSettings();
+        THEMES[8] = customGradient();
+        setCustomVars();
+        if (current === 8) dash.style.background = THEMES[8]; else setTheme(8);
+    });
+});
+$('uiSize').value = settings.ui;
+$('uiVal').textContent = settings.ui + '%';
+$('uiSize').addEventListener('input', function () { $('uiVal').textContent = this.value + '%'; });
+$('uiSize').addEventListener('change', function () { settings.ui = +this.value; saveSettings(); window.uiMult = settings.ui / 100; fitApp(); });
+bindSwitch('animToggle', 'anim', applyLooks);
+bindSwitch('labelToggle', 'labels', applyLooks);
+
+$('nameInput').value = settings.name;
+$('nameInput').addEventListener('input', function () { settings.name = this.value; $('brandName').textContent = this.value; saveSettings(); });
+$('engineSel').value = settings.engine;
+$('engineSel').addEventListener('change', function () { settings.engine = this.value; saveSettings(); });
+bindSwitch('is24', 'is24', updateClock);
+bindSwitch('secs', 'secs', updateClock);
+bindSwitch('antiClose', 'antiClose');
+// Anti-close: the browser shows its own "Leave site?" box when this tab is closed, refreshed or sent somewhere else
+window.addEventListener('beforeunload', function (e) {
+    if (!settings.antiClose) return;
+    e.preventDefault();
+    e.returnValue = '';
+    return '';
+});
+function setInPage(v) { settings.inPage = v; $('inPageToggle').checked = v; $('inPageSet').checked = v; saveSettings(); }
+setInPage(settings.inPage);
+$('inPageToggle').addEventListener('change', function () { setInPage(this.checked); });
+$('inPageSet').addEventListener('change', function () { setInPage(this.checked); });
+var resetTimer = null;
+$('resetBtn').addEventListener('click', function () {
+    var b = this;
+    if (b.textContent === 'Reset') {
+        b.textContent = 'Click again to confirm';
+        resetTimer = setTimeout(function () { b.textContent = 'Reset'; }, 3000);
+        return;
+    }
+    clearTimeout(resetTimer);
+    try { localStorage.removeItem(SETTINGS_KEY); } catch (e) {}
+    location.reload();
+});
+cloakOpts.forEach(function (o, i) { o.classList.toggle('active', i === cloakIdx); });
+$('cloakTitle').value = customTitle;
+
+markActive(current);
+</script>
+</body>
+</html>
