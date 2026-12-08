@@ -1249,4 +1249,230 @@ function searchInvidious(q) {
 function ytSearch(q) {
     var steps = [];
     if (settings.ytKey) steps.push(searchDataApi);
-    steps
+    steps.push(searchPiped, searchInvidious);
+    function run(i) {
+        if (i >= steps.length) return Promise.reject(new Error('search is down'));
+        return steps[i](q).catch(function () { return run(i + 1); });
+    }
+    return run(0);
+}
+
+function showPage(pg) {
+    document.querySelectorAll('.am-nav').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-page') === pg); });
+    document.querySelectorAll('.am-page').forEach(function (p) { p.classList.toggle('active', p.id === 'amPage-' + pg); });
+}
+
+function runSearch(q) {
+    var list = $('amSearchList'), tok = ++searchToken;
+    $('amSearchTitle').textContent = 'Results: "' + q + '"';
+    list.textContent = '';
+    list.appendChild(el('div', 'am-empty', 'Searching audio catalog...'));
+    showPage('search');
+    ytSearch(q).then(function (tracks) {
+        if (tok !== searchToken) return;
+        list.textContent = '';
+        tracks.forEach(function (t, i) { list.appendChild(rowItem(t, tracks, i, false, true)); });
+    }, function () {
+        if (tok !== searchToken) return;
+        list.textContent = '';
+        var ql = q.toLowerCase();
+        var saved = library.concat(recents).filter(function (item, idx, arr) {
+            return arr.findIndex(function (x) { return x.id === item.id; }) === idx;
+        }).filter(function (t) {
+            return (t.title && t.title.toLowerCase().indexOf(ql) !== -1) || (t.artist && t.artist.toLowerCase().indexOf(ql) !== -1);
+        });
+        saved.forEach(function (t, i) { list.appendChild(rowItem(t, saved, i, true)); });
+        list.appendChild(el('div', 'am-empty', 'External search endpoints did not respond. Paste a media link in the search box above or configure a media search key in Preferences > General.'));
+    });
+}
+
+$('amSearch').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    e.stopPropagation();
+    var v = this.value.trim();
+    if (!v) return;
+    if (/youtube\.com|youtu\.be/i.test(v)) {
+        addByUrl(v);
+        this.value = '';
+    } else {
+        runSearch(v);
+    }
+});
+document.querySelectorAll('.am-nav').forEach(function (n) {
+    n.addEventListener('click', function () { showPage(n.getAttribute('data-page')); });
+});
+$('amPlay').addEventListener('click', function () {
+    if (!player || !ytReady || qi < 0) { if (library.length) playFrom(library, 0); else toast('Select or search a track first'); return; }
+    try { if (player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo(); } catch (e) {}
+});
+$('amNext').addEventListener('click', function () { playIndex(qi + 1); });
+$('amPrev').addEventListener('click', function () { if (curMs > 3000 && player && ytReady) { try { player.seekTo(0, true); } catch (e) {} } else playIndex(qi - 1); });
+$('amSeek').addEventListener('input', function () { seeking = true; var dur = (queue[qi] && queue[qi].dur) || 0; $('amCur').textContent = fmt((this.value / 1000) * dur); });
+$('amSeek').addEventListener('change', function () { var dur = (queue[qi] && queue[qi].dur) || 0; if (player && ytReady && dur) { try { player.seekTo(((this.value / 1000) * dur) / 1000, true); } catch (e) {} } seeking = false; });
+$('amVol').addEventListener('input', function () { volume = +this.value; if (player && ytReady) { try { player.setVolume(volume); } catch (e) {} } });
+$('amExt').addEventListener('click', function () {
+    var t = queue[qi];
+    if (!t) { toast('Load a track first'); return; }
+    if ($('inPageToggle').checked) openInBrowser('https://www.youtube.com/embed/' + t.id);
+    else window.open(t.url, '_blank', 'noopener');
+});
+$('amOpenSC').addEventListener('click', function () { $('amSearch').focus(); });
+renderAll();
+
+// Ripple on click
+var RIP = '.shortcut-card, .game-card, .task-btn, .b-btn, .close-settings-btn, .cloak-option, .theme-option, .track, .sidebar-tab, .b-tab, .request-url';
+document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest(RIP) : null;
+    if (!t) return;
+    var r = t.getBoundingClientRect(), k = (t.offsetWidth ? r.width / t.offsetWidth : 1) || 1;
+    var d = el('span', 'ripple');
+    d.style.left = ((e.clientX - r.left) / k) + 'px';
+    d.style.top = ((e.clientY - r.top) / k) + 'px';
+    t.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 650);
+});
+
+// Clock parallax
+var pRaf = false, pX = 0, pY = 0;
+dash.addEventListener('mousemove', function (e) {
+    pX = (e.clientX / window.innerWidth - 0.5) * 2;
+    pY = (e.clientY / window.innerHeight - 0.5) * 2;
+    if (pRaf) return;
+    pRaf = true;
+    requestAnimationFrame(function () {
+        pRaf = false;
+        var c = document.querySelector('.clock-container');
+        c.style.setProperty('--mx', pX.toFixed(3));
+        c.style.setProperty('--my', pY.toFixed(3));
+    });
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function (e) {
+    var tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+    if (e.key === '/' && tag !== 'input') { e.preventDefault(); $('topSearch').focus(); }
+    if (e.key === 'Escape') {
+        if (reqPopup.classList.contains('open')) reqPopup.classList.remove('open');
+        else overlay.classList.remove('open');
+    }
+});
+
+// Tab mask
+function applyCloak() {
+    var t = cloakTitle();
+    settings.cloakIdx = cloakIdx; settings.customTitle = customTitle; saveSettings();
+    try { document.getElementById('svgTitle').textContent = t; } catch (e) {}
+    try { document.title = t; } catch (e) {}
+    try {
+        var fav = document.getElementById('cloakFavicon');
+        if (fav) { fav.setAttribute('href', CLOAKS[cloakIdx].icon); fav.setAttribute('type', 'image/svg+xml'); }
+    } catch (e) {}
+    var st = document.getElementById('cloakStatus');
+    if (st) st.textContent = 'Active tab label: "' + t + '"';
+}
+var cloakOpts = document.querySelectorAll('.cloak-option');
+cloakOpts.forEach(function (o) {
+    o.addEventListener('click', function () {
+        cloakIdx = parseInt(this.getAttribute('data-cloak'), 10);
+        cloakOpts.forEach(function (x) { x.classList.remove('active'); });
+        this.classList.add('active');
+        applyCloak();
+    });
+});
+document.getElementById('cloakTitle').addEventListener('input', function (e) {
+    customTitle = e.target.value.trim();
+    applyCloak();
+});
+applyCloak();
+
+CLOAKS.forEach(function (c, i) { var el = document.getElementById('cloakIcon' + i); if (el) el.src = c.icon; });
+
+var reqPopup = document.getElementById('requestPopup');
+document.getElementById('requestBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    document.getElementById('requestCard').style.background = THEMES[current];
+    var btn = this;
+    btn.classList.remove('tap'); void btn.offsetWidth; btn.classList.add('tap');
+    reqPopup.classList.add('open');
+});
+document.getElementById('requestClose').addEventListener('click', function () { reqPopup.classList.remove('open'); });
+reqPopup.addEventListener('click', function (e) { if (e.target === reqPopup) reqPopup.classList.remove('open'); });
+
+// Preferences
+function customGradient() { return 'linear-gradient(135deg, ' + settings.c1 + ' 0%, ' + settings.c2 + ' 100%)'; }
+function setCustomVars() { var r = document.documentElement.style; r.setProperty('--cc1', settings.c1); r.setProperty('--cc2', settings.c2); }
+function applyLooks() {
+    $('app').classList.toggle('no-anim', !settings.anim);
+    $('app').classList.toggle('hide-labels', !settings.labels);
+}
+function bindSwitch(id, key, after) {
+    var e = $(id);
+    e.checked = !!settings[key];
+    e.addEventListener('change', function () { settings[key] = e.checked; saveSettings(); if (after) after(); });
+}
+THEMES[8] = customGradient();
+setCustomVars();
+if (settings.theme >= 0 && settings.theme < THEMES.length) { current = settings.theme; dash.style.background = THEMES[current]; }
+$('brandName').textContent = settings.name;
+window.uiMult = settings.ui / 100;
+fitApp();
+applyLooks();
+updateClock();
+
+$('c1').value = settings.c1;
+$('c2').value = settings.c2;
+['c1', 'c2'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+        settings[id] = this.value;
+        saveSettings();
+        THEMES[8] = customGradient();
+        setCustomVars();
+        if (current === 8) dash.style.background = THEMES[8]; else setTheme(8);
+    });
+});
+$('uiSize').value = settings.ui;
+$('uiVal').textContent = settings.ui + '%';
+$('uiSize').addEventListener('input', function () { $('uiVal').textContent = this.value + '%'; });
+$('uiSize').addEventListener('change', function () { settings.ui = +this.value; saveSettings(); window.uiMult = settings.ui / 100; fitApp(); });
+bindSwitch('animToggle', 'anim', applyLooks);
+bindSwitch('labelToggle', 'labels', applyLooks);
+
+$('nameInput').value = settings.name;
+$('nameInput').addEventListener('input', function () { settings.name = this.value; $('brandName').textContent = this.value; saveSettings(); });
+$('engineSel').value = settings.engine;
+$('engineSel').addEventListener('change', function () { settings.engine = this.value; saveSettings(); });
+bindSwitch('is24', 'is24', updateClock);
+bindSwitch('secs', 'secs', updateClock);
+bindSwitch('antiClose', 'antiClose');
+$('ytKeyInput').value = settings.ytKey || '';
+$('ytKeyInput').addEventListener('input', function () { settings.ytKey = this.value.trim(); saveSettings(); });
+window.addEventListener('beforeunload', function (e) {
+    if (!settings.antiClose) return;
+    e.preventDefault();
+    e.returnValue = '';
+    return '';
+});
+function setInPage(v) { settings.inPage = v; $('inPageToggle').checked = v; $('inPageSet').checked = v; saveSettings(); }
+setInPage(settings.inPage);
+$('inPageToggle').addEventListener('change', function () { setInPage(this.checked); });
+$('inPageSet').addEventListener('change', function () { setInPage(this.checked); });
+var resetTimer = null;
+$('resetBtn').addEventListener('click', function () {
+    var b = this;
+    if (b.textContent === 'Reset') {
+        b.textContent = 'Click again to confirm';
+        resetTimer = setTimeout(function () { b.textContent = 'Reset'; }, 3000);
+        return;
+    }
+    clearTimeout(resetTimer);
+    try { localStorage.removeItem(SETTINGS_KEY); } catch (e) {}
+    location.reload();
+});
+cloakOpts.forEach(function (o, i) { o.classList.toggle('active', i === cloakIdx); });
+$('cloakTitle').value = customTitle;
+
+markActive(current);
+</script>
+</body>
+</html>
