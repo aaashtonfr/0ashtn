@@ -317,12 +317,12 @@ input[type=range] { accent-color: #fff; }
     <div class="settings-overlay" id="settingsOverlay">
         <div class="settings-window" id="settingsWindow">
             <div class="settings-sidebar">
-                <div class="request-link" id="requestBtn">Request to add</div>
-                <div class="settings-sidebar-title">Settings</div>
+                <div class="request-link" id="requestBtn">Suggest item</div>
+                <div class="settings-sidebar-title">Preferences</div>
                 <div class="settings-divider"></div>
                 <div class="sidebar-tab active" data-tab="appearance">Appearance</div>
                 <div class="sidebar-tab" data-tab="display">Display</div>
-                <div class="sidebar-tab" data-tab="cloak">Tab Cloaking</div>
+                <div class="sidebar-tab" data-tab="cloak">Tab Mask</div>
                 <div class="sidebar-tab" data-tab="general">General</div>
             </div>
             <div class="settings-content-area">
@@ -341,41 +341,41 @@ input[type=range] { accent-color: #fff; }
                     </div>
                 </div>
                 <div class="tab-pane" id="pane-cloak">
-                    <div class="pane-header">Tab Cloaking</div>
-                    <div class="muted" style="margin-bottom: 14px;">Changes the name shown on this tab.</div>
+                    <div class="pane-header">Tab Mask</div>
+                    <div class="muted" style="margin-bottom: 14px;">Sets the document title and icon shown in the tab strip.</div>
                     <div class="cloak-list">
                         <div class="cloak-option active" data-cloak="0"><img class="cloak-icon" id="cloakIcon0" alt="" /><span>Google Docs</span></div>
                         <div class="cloak-option" data-cloak="1"><img class="cloak-icon" id="cloakIcon1" alt="" /><span>Google Classroom</span></div>
                         <div class="cloak-option" data-cloak="2"><img class="cloak-icon" id="cloakIcon2" alt="" /><span>Google Drive</span></div>
                     </div>
-                    <input type="text" class="cloak-input" id="cloakTitle" placeholder="Custom tab title (optional)" />
+                    <input type="text" class="cloak-input" id="cloakTitle" placeholder="Custom tab label (optional)" />
                     <div class="muted" id="cloakStatus" style="margin-top: 12px;"></div>
                 </div>
                 <div class="tab-pane" id="pane-display">
                     <div class="pane-header">Display</div>
                     <div class="set-row"><div class="set-label">Custom theme<small>Pick two colors, then choose Custom in Appearance</small></div><div class="set-ctrl"><input type="color" id="c1" /><input type="color" id="c2" /></div></div>
-                    <div class="set-row"><div class="set-label">Interface size</div><div class="set-ctrl"><input type="range" id="uiSize" min="80" max="130" step="5" value="100" /><span class="muted" id="uiVal">100%</span></div></div>
-                    <div class="set-row"><div class="set-label">Animations<small>Turn these off if anything feels laggy</small></div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="animToggle" /><span class="slider"></span></label></div></div>
-                    <div class="set-row"><div class="set-label">Taskbar labels</div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="labelToggle" /><span class="slider"></span></label></div></div>
+                    <div class="set-row"><div class="set-label">Interface scale<small>Adjusts layout size for your screen</small></div><div class="set-ctrl"><input type="range" id="uiSize" min="80" max="130" step="5" value="100" /><span class="muted" id="uiVal">100%</span></div></div>
+                    <div class="set-row"><div class="set-label">Motion effects<small>Disable if transitions feel slow on your device</small></div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="animToggle" /><span class="slider"></span></label></div></div>
+                    <div class="set-row"><div class="set-label">Dock labels<small>Show text labels under dock icons</small></div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="labelToggle" /><span class="slider"></span></label></div></div>
                 </div>
                 <div class="tab-pane" id="pane-general">
                     <div class="pane-header">General</div>
-                    <div class="set-row"><div class="set-label">Name<small>Shown in the top left</small></div><div class="set-ctrl"><input type="text" class="set-input" id="nameInput" maxlength="24" /></div></div>
-                    <div class="set-row"><div class="set-label">Search engine<small>Used when you type words instead of a link</small></div><div class="set-ctrl"><select class="set-input" id="engineSel"><option value="google">Google</option><option value="duckduckgo">DuckDuckGo</option><option value="bing">Bing</option></select></div></div>
+                    <div class="set-row"><div class="set-label">Workspace label<small>Shown in the top left corner</small></div><div class="set-ctrl"><input type="text" class="set-input" id="nameInput" maxlength="24" /></div></div>
+                    <div class="set-row"><div class="set-label">Default lookup<small>Used when entering keywords instead of a web address</small></div><div class="set-ctrl"><select class="set-input" id="engineSel"><option value="google">Google</option><option value="duckduckgo">DuckDuckGo</option><option value="bing">Bing</option></select></div></div>
                     <div class="set-row"><div class="set-label">24-hour clock</div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="is24" /><span class="slider"></span></label></div></div>
                     <div class="set-row"><div class="set-label">Show seconds</div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="secs" /><span class="slider"></span></label></div></div>
-                    <div class="set-row"><div class="set-label">Open links in the in-page browser</div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="inPageSet" /><span class="slider"></span></label></div></div>
-                    <div class="set-row"><div class="set-label">YouTube API key<small>Optional. Free from Google, makes music search more reliable</small></div><div class="set-ctrl"><input type="text" class="set-input" id="ytKeyInput" placeholder="Paste key" autocomplete="off" spellcheck="false" /></div></div>
-                    <div class="set-row"><div class="set-label">Anti-close<small>Asks before leaving, closing or redirecting this tab</small></div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="antiClose" /><span class="slider"></span></label></div></div>
-                    <div class="set-row"><div class="set-label">Reset settings<small>Puts everything back to default</small></div><div class="set-ctrl"><button class="b-btn" id="resetBtn">Reset</button></div></div>
+                    <div class="set-row"><div class="set-label">Open in embedded reader<small>Load links inside the built-in frame view</small></div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="inPageSet" /><span class="slider"></span></label></div></div>
+                    <div class="set-row"><div class="set-label">Media search key<small>Optional API key for audio track lookups</small></div><div class="set-ctrl"><input type="text" class="set-input" id="ytKeyInput" placeholder="Paste key" autocomplete="off" spellcheck="false" /></div></div>
+                    <div class="set-row"><div class="set-label">Tab guard<small>Confirm before closing or navigating away from this tab</small></div><div class="set-ctrl"><label class="switch"><input type="checkbox" id="antiClose" /><span class="slider"></span></label></div></div>
+                    <div class="set-row"><div class="set-label">Restore defaults<small>Resets preferences back to initial values</small></div><div class="set-ctrl"><button class="b-btn" id="resetBtn">Reset</button></div></div>
                 </div>
-                <button class="close-settings-btn" id="closeSettingsBtn">Close</button>
+                <button class="close-settings-btn" id="closeSettingsBtn">Done</button>
             </div>
         </div>
         <div class="request-popup" id="requestPopup">
             <div class="request-card" id="requestCard">
-                <h4>Request to add</h4>
-                <p>Want something added? Send it in with this form:</p>
+                <h4>Suggest item</h4>
+                <p>Have a feature or resource to suggest? Submit it here:</p>
                 <a class="request-url" href="https://forms.gle/wBynxVhWmkL8ednp6" target="_blank" rel="noopener noreferrer">https://forms.gle/wBynxVhWmkL8ednp6</a>
                 <button class="request-close" id="requestClose">Close</button>
             </div>
@@ -383,7 +383,7 @@ input[type=range] { accent-color: #fff; }
     </div>
 
     <div class="top-nav">
-        <input type="text" class="top-search-bar" placeholder="https://..." id="topSearch" />
+        <input type="text" class="top-search-bar" placeholder="Enter URL or topic..." id="topSearch" />
     </div>
 
     <div class="view active" id="view-home">
@@ -393,65 +393,65 @@ input[type=range] { accent-color: #fff; }
         </div>
         <div class="bottom-area">
             <div class="search-group">
-                <input type="text" class="mid-search-bar" placeholder="Search the web..." id="midSearch" />
+                <input type="text" class="mid-search-bar" placeholder="Look up topics or links..." id="midSearch" />
             </div>
-            <label class="check"><input type="checkbox" id="inPageToggle" checked="checked" /><span>Open in in-page browser</span></label>
+            <label class="check"><input type="checkbox" id="inPageToggle" checked="checked" /><span>Open in embedded reader</span></label>
             <div class="shortcuts">
-                <div class="shortcut-card" id="btnMusic">Music</div>
-                <div class="shortcut-card" id="btnDiscord">Discord</div>
-                <div class="shortcut-card" id="btnGitHub">GitHub</div>
+                <div class="shortcut-card" id="btnMusic">Audio</div>
+                <div class="shortcut-card" id="btnDiscord">Chat</div>
+                <div class="shortcut-card" id="btnGitHub">Code</div>
             </div>
         </div>
     </div>
 
     <div class="view" id="view-games">
         <div class="panel">
-            <h2>Games</h2>
+            <h2>Interactive Labs</h2>
             <div class="games-grid" id="gamesGrid"></div>
-            <div class="empty" id="gamesEmpty">Nothing here yet</div>
+            <div class="empty" id="gamesEmpty">No modules added yet</div>
         </div>
         <div class="game-box" id="gameBox">
             <div class="game-bar">
-                <div class="game-tab"><span class="game-tab-ico" id="gameTabIco"></span><span id="gameTitle">Game</span></div>
+                <div class="game-tab"><span class="game-tab-ico" id="gameTabIco"></span><span id="gameTitle">Module</span></div>
                 <div class="game-actions">
-                    <button class="b-btn" id="gameFull" title="Fullscreen (press Esc to exit)"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use id="gameFsUse" href="#i-expand"/></svg></button>
-                    <button class="b-btn" id="gameClose" title="Close"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-close"/></svg></button>
+                    <button class="b-btn" id="gameFull" title="Expand view (press Esc to exit)"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use id="gameFsUse" href="#i-expand"/></svg></button>
+                    <button class="b-btn" id="gameClose" title="Close module"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-close"/></svg></button>
                 </div>
             </div>
-            <div class="game-frame" id="gameFrame"><div class="game-loading">Loading...</div></div>
+            <div class="game-frame" id="gameFrame"><div class="game-loading">Loading module...</div></div>
         </div>
     </div>
 
     <div class="view" id="view-music">
         <div class="am">
             <div class="am-side">
-                <div class="am-search"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-search"/></svg><input type="text" id="amSearch" placeholder="Search YouTube Music or paste a link" /></div>
-                <div class="am-nav active" data-page="now"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-now"/></svg><span>Listen Now</span></div>
-                <div class="am-nav" data-page="library"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-list"/></svg><span>Library</span></div>
-                <div class="am-nav" data-page="queue"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-queue"/></svg><span>Queue</span></div>
+                <div class="am-search"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-search"/></svg><input type="text" id="amSearch" placeholder="Find audio tracks or paste a link" /></div>
+                <div class="am-nav active" data-page="now"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-now"/></svg><span>Overview</span></div>
+                <div class="am-nav" data-page="library"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-list"/></svg><span>Saved</span></div>
+                <div class="am-nav" data-page="queue"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-queue"/></svg><span>Up Next</span></div>
             </div>
             <div class="am-main">
                 <div class="am-page active" id="amPage-now">
-                    <h2 class="am-title">Listen Now</h2>
+                    <h2 class="am-title">Audio & Study</h2>
                     <div class="am-hero" id="amHero">
-                        <div class="am-hero-title">Search any song on YouTube Music</div>
-                        <div class="am-hero-sub">Type a song or artist in the box on the left and hit enter, or paste a YouTube or YouTube Music link to play it right away. No login needed.</div>
-                        <button class="b-btn" id="amOpenSC"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-search"/></svg>Search songs</button>
+                        <div class="am-hero-title">Queue background audio or study tracks</div>
+                        <div class="am-hero-sub">Enter a track title or artist on the left and press Enter, or paste a supported media link to load it directly into the player.</div>
+                        <button class="b-btn" id="amOpenSC"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-search"/></svg>Find tracks</button>
                     </div>
-                    <div id="amRecentWrap"><div class="am-h">Recently Played</div><div class="am-row" id="amRecent"></div></div>
-                    <div id="amLibWrap"><div class="am-h">Your Library</div><div class="am-row" id="amLibRow"></div></div>
+                    <div id="amRecentWrap"><div class="am-h">Recent Tracks</div><div class="am-row" id="amRecent"></div></div>
+                    <div id="amLibWrap"><div class="am-h">Saved Tracks</div><div class="am-row" id="amLibRow"></div></div>
                 </div>
-                <div class="am-page" id="amPage-search"><h2 class="am-title" id="amSearchTitle">Search</h2><div class="am-list" id="amSearchList"></div></div>
-                <div class="am-page" id="amPage-library"><h2 class="am-title">Library</h2><div class="am-list" id="amLibList"></div></div>
-                <div class="am-page" id="amPage-queue"><h2 class="am-title">Queue</h2><div class="am-list" id="amQueueList"></div></div>
+                <div class="am-page" id="amPage-search"><h2 class="am-title" id="amSearchTitle">Results</h2><div class="am-list" id="amSearchList"></div></div>
+                <div class="am-page" id="amPage-library"><h2 class="am-title">Saved Tracks</h2><div class="am-list" id="amLibList"></div></div>
+                <div class="am-page" id="amPage-queue"><h2 class="am-title">Up Next</h2><div class="am-list" id="amQueueList"></div></div>
             </div>
             <div class="am-player">
-                <div class="am-np"><div class="am-npart" id="amNpArt"></div><div class="am-nptext"><div class="am-npt" id="amNpTitle">Not playing</div><div class="am-npa" id="amNpArtist">&#160;</div></div></div>
+                <div class="am-np"><div class="am-npart" id="amNpArt"></div><div class="am-nptext"><div class="am-npt" id="amNpTitle">Idle</div><div class="am-npa" id="amNpArtist">&#160;</div></div></div>
                 <div class="am-mid">
                     <div class="am-ctrls"><button class="am-ib" id="amPrev"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-prev"/></svg></button><button class="am-ib am-play" id="amPlay"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use id="amPlayUse" href="#i-play"/></svg></button><button class="am-ib" id="amNext"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-next"/></svg></button></div>
                     <div class="am-prog"><span class="am-time" id="amCur">0:00</span><input type="range" id="amSeek" min="0" max="1000" value="0" /><span class="am-time" id="amDur">0:00</span></div>
                 </div>
-                <div class="am-right"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-vol"/></svg><input type="range" id="amVol" min="0" max="100" value="80" /><button class="am-ib" id="amExt" title="Open on YouTube"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-ext"/></svg></button></div>
+                <div class="am-right"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-vol"/></svg><input type="range" id="amVol" min="0" max="100" value="80" /><button class="am-ib" id="amExt" title="Open source media"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-ext"/></svg></button></div>
             </div>
             <div class="am-toast" id="amToast"></div>
         </div>
@@ -462,21 +462,21 @@ input[type=range] { accent-color: #fff; }
             <div class="b-chrome"><div class="b-chrome-inner">
                 <div class="b-tabs">
                     <div class="tab-list" id="tabList"></div>
-                    <button class="b-btn b-newtab" id="newTabBtn" title="New tab"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-plus"/></svg></button>
+                    <button class="b-btn b-newtab" id="newTabBtn" title="Add pane"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-plus"/></svg></button>
                 </div>
                 <div class="b-bar">
-                    <button class="b-btn" id="browserReload" title="Reload"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-reload"/></svg></button>
-                    <input type="text" class="b-url" id="browserUrl" placeholder="Search or type a link" />
-                    <button class="b-btn" id="browserGo">Go</button>
-                    <button class="b-btn" id="browserProxy" title="Toggle Embed Bypass (for sites that block iframes)">Bypass: Off</button>
-                    <button class="b-btn" id="browserPopout" title="Open active tab in new window"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-ext"/></svg></button>
-                    <button class="b-btn" id="browserFull" title="Fullscreen"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use id="fsUse" href="#i-expand"/></svg></button>
-                    <button class="b-btn" id="barToggle" title="Hide bar"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-up"/></svg></button>
+                    <button class="b-btn" id="browserReload" title="Refresh pane"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-reload"/></svg></button>
+                    <input type="text" class="b-url" id="browserUrl" placeholder="Enter URL or search term" />
+                    <button class="b-btn" id="browserGo">Open</button>
+                    <button class="b-btn" id="browserProxy" title="Toggle alternate document renderer for restricted embeds">Compat: Off</button>
+                    <button class="b-btn" id="browserPopout" title="Open current URL in standalone tab"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-ext"/></svg></button>
+                    <button class="b-btn" id="browserFull" title="Expand reader"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use id="fsUse" href="#i-expand"/></svg></button>
+                    <button class="b-btn" id="barToggle" title="Collapse toolbar"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-up"/></svg></button>
                 </div>
                 <div class="b-progress" id="bProgress"></div>
             </div></div>
-            <div class="b-frames" id="bFrames"><div class="b-empty" id="bEmpty"><span>Type a link above to get started</span><span style="font-size:12px;opacity:0.7;">If a site refuses to connect, toggle "Bypass" in the bar above</span></div></div>
-            <button class="b-peek" id="bPeek" title="Show bar"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-down"/></svg></button>
+            <div class="b-frames" id="bFrames"><div class="b-empty" id="bEmpty"><span>Enter a URL above to load a page</span><span style="font-size:12px;opacity:0.7;">If a site blocks direct framing, switch "Compat" on in the toolbar</span></div></div>
+            <button class="b-peek" id="bPeek" title="Expand toolbar"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-down"/></svg></button>
         </div>
     </div>
 
@@ -484,9 +484,9 @@ input[type=range] { accent-color: #fff; }
 
     <div class="taskbar">
         <div class="task-btn active" data-view="home"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-home"/></svg>Home</div>
-        <div class="task-btn" data-view="games"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-games"/></svg>Games</div>
-        <div class="task-btn" data-view="music"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-music"/></svg>Music</div>
-        <div class="task-btn" data-view="browser"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-globe"/></svg>Browser</div>
+        <div class="task-btn" data-view="games"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-games"/></svg>Labs</div>
+        <div class="task-btn" data-view="music"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-music"/></svg>Audio</div>
+        <div class="task-btn" data-view="browser"><svg class="ico" xmlns="http://www.w3.org/2000/svg"><use href="#i-globe"/></svg>Reader</div>
     </div>
 </div>
 </div>
@@ -611,7 +611,7 @@ function el(tag, cls, text) {
 }
 function $(id) { return document.getElementById(id); }
 
-// Views + taskbar
+// Views + dock
 var VIEWS = ['home', 'games', 'music', 'browser'];
 var currentView = 'home', viewTimer = null;
 function markTaskbar() {
@@ -635,7 +635,7 @@ document.querySelectorAll('.task-btn').forEach(function (b) {
     b.addEventListener('click', function () { showView(this.getAttribute('data-view')); });
 });
 
-// In-page browser
+// Embedded reader
 function normalize(val) {
     var url = val.trim();
     if (!url) return '';
@@ -721,7 +721,7 @@ function newTab(url) {
     t.frame.setAttribute('allow', 'autoplay; fullscreen; clipboard-write; encrypted-media');
     t.frame.addEventListener('load', function () { finishLoad(t); });
     t.el = el('div', 'b-tab');
-    t.titleEl = el('span', 't-title', 'New tab');
+    t.titleEl = el('span', 't-title', 'Blank pane');
     t.closeEl = el('span', 't-close');
     t.closeEl.appendChild(icon('close'));
     t.el.appendChild(t.titleEl);
@@ -771,7 +771,7 @@ $('browserReload').addEventListener('click', function () { if (activeTab && acti
 $('newTabBtn').addEventListener('click', function () { newTab(); $('browserUrl').focus(); });
 $('browserProxy').addEventListener('click', function () {
     useProxy = !useProxy;
-    this.textContent = 'Bypass: ' + (useProxy ? 'On' : 'Off');
+    this.textContent = 'Compat: ' + (useProxy ? 'On' : 'Off');
     this.classList.toggle('active', useProxy);
     if (activeTab && activeTab.url) navigate(activeTab, activeTab.url);
 });
@@ -796,13 +796,12 @@ $('btnGitHub').addEventListener('click', function () { launch('https://github.co
     $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') launch(e.target.value); });
 });
 
-// Games page
-var RETRO_BOWL_HTML = "\u003c!DOCTYPE html>\n\n\n\u003c!-- Ultimate Game Stash file--> \n\u003c!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->\n\n\n\n\u003chtml lang=\"en\">\n  \u003chead> \n    \u003cbase href=\"https://cdn.jsdelivr.net/gh/selenite-cc/selenite-old@9c743188888af0986c8c7b293dbac8f9e421a4ee/retrobowl/\">\n \u003clink rel=\"icon\" type=\"image/x-icon\" href=\"retrobowl.ico\" />\n \n\n    \u003c!-- Generated by GameMaker:Studio http://www.yoyogames.com/gamemaker/studio -->\n    \u003cmeta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    \u003cmeta http-equiv=\"pragma\" content=\"no-cache\" />\n    \u003cmeta name=\"apple-mobile-web-app-capable\" content=\"yes\" />\n    \u003cmeta\n      name=\"viewport\"\n      content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0\"\n    />\n    \u003cmeta\n      name=\"apple-mobile-web-app-status-bar-style\"\n      content=\"black-translucent\"\n    />\n    \u003cmeta charset=\"utf-8\" />\n\n    \u003c!-- Set the title bar of the page -->\n    \u003ctitle>Retro Bowl\u003c/title>\n\n    \u003c!-- Set the background colour of the document -->\n    \u003cstyle>\n      html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }\n      #gm4html5_div_id { position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); margin: 0 !important; }\n      #gm4html5_div_id canvas { display: block; width: var(--gw, 960px) !important; height: var(--gh, 540px) !important; }\n\n      body {\n        background: #000;\n        color: #cccccc;\n        margin: 0px;\n        padding: 0px;\n        border: 0px;\n      }\n      canvas {\n        image-rendering: optimizeSpeed;\n        -webkit-interpolation-mode: nearest-neighbor;\n        -ms-touch-action: none;\n        margin: 0px;\n        padding: 0px;\n        border: 0px;\n      }\n      :-webkit-full-screen #canvas {\n        width: 100%;\n        height: 100%;\n      }\n      div.gm4html5_div_class {\n        margin: 0px;\n        padding: 0px;\n        border: 0px;\n      }\n      /* START - Login Dialog Box */\n      div.gm4html5_login {\n        padding: 20px;\n        position: absolute;\n        border: solid 2px #000000;\n        background-color: #404040;\n        color: #00ff00;\n        border-radius: 15px;\n        box-shadow: #101010 20px 20px 40px;\n      }\n      div.gm4html5_cancel_button {\n        float: right;\n      }\n      div.gm4html5_login_button {\n        float: left;\n      }\n      div.gm4html5_login_header {\n        text-align: center;\n      }\n      /* END - Login Dialog Box */\n      :-webkit-full-screen {\n        width: 100%;\n        height: 100%;\n      }\n    \u003c/style>\n  \u003c/head>\n\n  \u003cbody>\n    \u003cdiv class=\"gm4html5_div_class\" id=\"gm4html5_div_id\">\n      \u003cimg\n        src=\"html5game/splash.png\"\n        id=\"GM4HTML5_loadingscreen\"\n        alt=\"GameMaker:HTML5 loading screen\"\n        style=\"display: none\"\n      />\n      \u003c!-- Create the canvas element the game draws to -->\n      \u003ccanvas id=\"canvas\" width=\"960\" height=\"540\">\n        \u003cp>Your browser doesn't support HTML5 canvas.\u003c/p>\n      \u003c/canvas>\n    \u003c/div>\n\n    \u003c!-- Run the game code -->\n    \u003cscript>\n(function () {\n  var noop = function () {};\n  window.PokiSDK_OK = true; window.PokiSDK_loadState = 0;\n  window.PokiSDK = window.PokiSDK || {\n    init: function () { return Promise.resolve(); }, setDebug: noop, gameLoadingStart: noop, gameLoadingProgress: noop, gameLoadingFinished: noop,\n    gameplayStart: noop, gameplayStop: noop, happyTime: noop, captureError: noop, setPlayerAge: noop, enableEventTracking: noop,\n    commercialBreak: function () { return Promise.resolve(); }, rewardedBreak: function () { return Promise.resolve(true); }\n  };\n})();\n\u003c/script>\n    \u003cscript\n      type=\"text/javascript\"\n      src=\"html5game/RetroBowl.js?WAEAC=1633155445\"\n    >\u003c/script>\n    \u003cscript>\n      window.onload = GameMaker_Init;\n    \u003c/script>\n   \n   \u003cscript>\n(function () {\n  function fit() {\n    var s = Math.min(window.innerWidth / 960, window.innerHeight / 540);\n    if (!(s > 0)) return;\n    var r = document.documentElement.style;\n    r.setProperty('--gw', Math.floor(960 * s) + 'px');\n    r.setProperty('--gh', Math.floor(540 * s) + 'px');\n  }\n  fit();\n  window.addEventListener('resize', fit);\n  setInterval(fit, 500);\n})();\n\u003c/script>\n  \u003c/body>\n\u003c/html>";
+// Interactive labs
+var RETRO_BOWL_HTML = "\u003c!DOCTYPE html>\n\n\n\u003c!-- Ultimate Game Stash file--> \n\u003c!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->\n\n\n\n\u003chtml lang=\"en\">\n  \u003chead> \n    \u003cbase href=\"https://cdn.jsdelivr.net/gh/selenite-cc/selenite-old@9c743188888af0986c8c7b293dbac8f9e421a4ee/retrobowl/\">\n \u003clink rel=\"icon\" type=\"image/x-icon\" href=\"retrobowl.ico\" />\n \n\n    \u003c!-- Generated by GameMaker:Studio http://www.yoyogames.com/gamemaker/studio -->\n    \u003cmeta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    \u003cmeta http-equiv=\"pragma\" content=\"no-cache\" />\n    \u003cmeta name=\"apple-mobile-web-app-capable\" content=\"yes\" />\n    \u003cmeta\n      name=\"viewport\"\n      content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0\"\n    />\n    \u003cmeta\n      name=\"apple-mobile-web-app-status-bar-style\"\n      content=\"black-translucent\"\n    />\n    \u003cmeta charset=\"utf-8\" />\n\n    \u003c!-- Set the title bar of the page -->\n    \u003ctitle>Gridiron Sim\u003c/title>\n\n    \u003c!-- Set the background colour of the document -->\n    \u003cstyle>\n      html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }\n      #gm4html5_div_id { position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); margin: 0 !important; }\n      #gm4html5_div_id canvas { display: block; width: var(--gw, 960px) !important; height: var(--gh, 540px) !important; }\n\n      body {\n        background: #000;\n        color: #cccccc;\n        margin: 0px;\n        padding: 0px;\n        border: 0px;\n      }\n      canvas {\n        image-rendering: optimizeSpeed;\n        -webkit-interpolation-mode: nearest-neighbor;\n        -ms-touch-action: none;\n        margin: 0px;\n        padding: 0px;\n        border: 0px;\n      }\n      :-webkit-full-screen #canvas {\n        width: 100%;\n        height: 100%;\n      }\n      div.gm4html5_div_class {\n        margin: 0px;\n        padding: 0px;\n        border: 0px;\n      }\n      /* START - Login Dialog Box */\n      div.gm4html5_login {\n        padding: 20px;\n        position: absolute;\n        border: solid 2px #000000;\n        background-color: #404040;\n        color: #00ff00;\n        border-radius: 15px;\n        box-shadow: #101010 20px 20px 40px;\n      }\n      div.gm4html5_cancel_button {\n        float: right;\n      }\n      div.gm4html5_login_button {\n        float: left;\n      }\n      div.gm4html5_login_header {\n        text-align: center;\n      }\n      /* END - Login Dialog Box */\n      :-webkit-full-screen {\n        width: 100%;\n        height: 100%;\n      }\n    \u003c/style>\n  \u003c/head>\n\n  \u003cbody>\n    \u003cdiv class=\"gm4html5_div_class\" id=\"gm4html5_div_id\">\n      \u003cimg\n        src=\"html5game/splash.png\"\n        id=\"GM4HTML5_loadingscreen\"\n        alt=\"GameMaker:HTML5 loading screen\"\n        style=\"display: none\"\n      />\n      \u003c!-- Create the canvas element the game draws to -->\n      \u003ccanvas id=\"canvas\" width=\"960\" height=\"540\">\n        \u003cp>Your browser doesn't support HTML5 canvas.\u003c/p>\n      \u003c/canvas>\n    \u003c/div>\n\n    \u003c!-- Run the game code -->\n    \u003cscript>\n(function () {\n  var noop = function () {};\n  window.PokiSDK_OK = true; window.PokiSDK_loadState = 0;\n  window.PokiSDK = window.PokiSDK || {\n    init: function () { return Promise.resolve(); }, setDebug: noop, gameLoadingStart: noop, gameLoadingProgress: noop, gameLoadingFinished: noop,\n    gameplayStart: noop, gameplayStop: noop, happyTime: noop, captureError: noop, setPlayerAge: noop, enableEventTracking: noop,\n    commercialBreak: function () { return Promise.resolve(); }, rewardedBreak: function () { return Promise.resolve(true); }\n  };\n})();\n\u003c/script>\n    \u003cscript\n      type=\"text/javascript\"\n      src=\"html5game/RetroBowl.js?WAEAC=1633155445\"\n    >\u003c/script>\n    \u003cscript>\n      window.onload = GameMaker_Init;\n    \u003c/script>\n   \n   \u003cscript>\n(function () {\n  function fit() {\n    var s = Math.min(window.innerWidth / 960, window.innerHeight / 540);\n    if (!(s > 0)) return;\n    var r = document.documentElement.style;\n    r.setProperty('--gw', Math.floor(960 * s) + 'px');\n    r.setProperty('--gh', Math.floor(540 * s) + 'px');\n  }\n  fit();\n  window.addEventListener('resize', fit);\n  setInterval(fit, 500);\n})();\n\u003c/script>\n  \u003c/body>\n\u003c/html>";
 var RETRO_BOWL_ICON = 'https://cdn.jsdelivr.net/gh/selenite-cc/selenite-old@9c743188888af0986c8c7b293dbac8f9e421a4ee/retrobowl/retrobowl.ico';
 
 var GAMES = [
-    { name: 'Retro Bowl', icon: RETRO_BOWL_ICON, fallback: 'football', srcdoc: RETRO_BOWL_HTML }
-    // regular link games still work too: { name: 'Something', url: 'https://example.com' }
+    { name: 'Gridiron Sim', icon: RETRO_BOWL_ICON, fallback: 'football', srcdoc: RETRO_BOWL_HTML }
 ];
 
 function svgEl(tag, attrs) {
@@ -821,7 +820,6 @@ function footballIcon() {
     s.appendChild(g);
     return s;
 }
-// puts the game's icon into a holder, falling back to the drawn football if the image can't load
 function fillIcon(holder, g) {
     holder.textContent = '';
     if (!g.icon) { holder.appendChild(footballIcon()); return; }
@@ -855,7 +853,7 @@ function openGame(g) {
 }
 function closeGame() {
     if (document.fullscreenElement === $('gameBox') && document.exitFullscreen) document.exitFullscreen();
-    if (gameIframe && gameIframe.parentNode) gameIframe.parentNode.removeChild(gameIframe); // kills the game + its audio
+    if (gameIframe && gameIframe.parentNode) gameIframe.parentNode.removeChild(gameIframe);
     gameIframe = null;
     activeGame = null;
     $('gameBox').classList.remove('open');
@@ -887,7 +885,7 @@ GAMES.forEach(function (g) {
 });
 $('gamesEmpty').style.display = GAMES.length ? 'none' : 'block';
 
-// Music: Apple Music style UI + YouTube Music (YouTube player for playback, no login needed)
+// Audio player + media search
 var LIB_KEY = 'ashton_library_yt';
 var library = [], recents = [], queue = [], qi = -1;
 var player = null, ytReady = false, ytLoading = false, ytCbs = [], readyCbs = [];
@@ -914,7 +912,7 @@ function fmt(ms) {
 function ytUrl(id) { return 'https://music.youtube.com/watch?v=' + id; }
 function ytThumb(id) { return 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg'; }
 function makeTrack(id, title, artist, durSec) {
-    return { id: id, url: ytUrl(id), title: title || 'YouTube video', artist: artist || 'YouTube', art: ytThumb(id), dur: durSec > 0 ? Math.round(durSec * 1000) : 0 };
+    return { id: id, url: ytUrl(id), title: title || 'Media stream', artist: artist || 'Audio', art: ytThumb(id), dur: durSec > 0 ? Math.round(durSec * 1000) : 0 };
 }
 function parseYouTubeId(raw) {
     if (!/youtube\.com|youtu\.be/i.test(raw)) return null;
@@ -951,9 +949,9 @@ function rowItem(t, list, i, removable, addable) {
         r.appendChild(x);
     } else if (addable) {
         var a = el('span', 'am-rm');
-        a.title = 'Save to library';
+        a.title = 'Save track';
         a.appendChild(icon('plus'));
-        a.addEventListener('click', function (e) { e.stopPropagation(); upsertTrack(t); toast('Saved to your library'); });
+        a.addEventListener('click', function (e) { e.stopPropagation(); upsertTrack(t); toast('Saved track'); });
         r.appendChild(a);
     }
     r.addEventListener('click', function () { playFrom(list, i); });
@@ -968,8 +966,8 @@ function fill(id, list, kind, removable, emptyText) {
 function renderAll() {
     fill('amRecent', recents, 'card');
     fill('amLibRow', library.slice(0, 12), 'card');
-    fill('amLibList', library, 'row', true, 'Your library is empty');
-    fill('amQueueList', queue, 'row', false, 'Nothing in the queue');
+    fill('amLibList', library, 'row', true, 'No saved tracks yet');
+    fill('amQueueList', queue, 'row', false, 'Queue is empty');
     $('amHero').style.display = library.length ? 'none' : 'block';
     $('amRecentWrap').style.display = recents.length ? 'block' : 'none';
     $('amLibWrap').style.display = library.length ? 'block' : 'none';
@@ -998,7 +996,6 @@ function noteRecent(t) {
     saveLib();
     renderAll();
 }
-// keeps a track's details the same in the library, recents and queue
 function syncTrack(patch) {
     [library, recents, queue].forEach(function (arr) {
         arr.forEach(function (x, k) { if (x.id === patch.id) arr[k] = Object.assign({}, x, patch); });
@@ -1009,8 +1006,8 @@ function upsertTrack(track) {
     var existing = library.find(function (l) { return l.id === track.id; });
     if (!existing) library.push(track);
     else {
-        if (track.title && track.title !== 'YouTube video') existing.title = track.title;
-        if (track.artist && track.artist !== 'YouTube') existing.artist = track.artist;
+        if (track.title && track.title !== 'Media stream') existing.title = track.title;
+        if (track.artist && track.artist !== 'Audio') existing.artist = track.artist;
         if (track.art) existing.art = track.art;
         if (track.dur) existing.dur = track.dur;
     }
@@ -1018,7 +1015,6 @@ function upsertTrack(track) {
     renderAll();
 }
 
-// ---------- YouTube player (official IFrame API, no account needed) ----------
 function loadYTApi(cb) {
     if (window.YT && YT.Player) { cb(); return; }
     ytCbs.push(cb);
@@ -1031,7 +1027,7 @@ function loadYTApi(cb) {
     };
     var s = el('script');
     s.src = 'https://www.youtube.com/iframe_api';
-    s.onerror = function () { ytLoading = false; ytCbs = []; toast('The YouTube player could not load'); };
+    s.onerror = function () { ytLoading = false; ytCbs = []; toast('Audio engine failed to load'); };
     document.head.appendChild(s);
 }
 function ensurePlayer(cb) {
@@ -1072,8 +1068,8 @@ function onPlayerState(e) {
             var vd = player.getVideoData ? player.getVideoData() : null, t = queue[qi];
             if (vd && t && vd.video_id === t.id) {
                 var patch = { id: t.id };
-                if (vd.title && (t.title === 'YouTube video' || !t.title)) patch.title = vd.title;
-                if (vd.author && (t.artist === 'YouTube' || !t.artist)) patch.artist = vd.author.replace(/ - Topic$/, '');
+                if (vd.title && (t.title === 'Media stream' || !t.title)) patch.title = vd.title;
+                if (vd.author && (t.artist === 'Audio' || !t.artist)) patch.artist = vd.author.replace(/ - Topic$/, '');
                 if (Object.keys(patch).length > 1) { syncTrack(patch); setNow(); }
             }
         } catch (err) {}
@@ -1088,12 +1084,12 @@ function onPlayerError(e) {
     setPlaying(false);
     var t = queue[qi], code = e && e.data;
     errStreak++;
-    if (code === 153) { toast('YouTube will not play from a page opened straight from your computer. Open the site from a link instead.'); return; }
+    if (code === 153) { toast('Embedded playback requires serving the page over HTTP/HTTPS.'); return; }
     if (queue.length > 1 && errStreak < queue.length) {
-        toast('Cannot play "' + (t ? t.title : 'that song') + '" here, skipping');
+        toast('Skipping "' + (t ? t.title : 'item') + '"');
         playIndex(qi + 1);
     } else {
-        toast('That song cannot be played here. Try a different version of it.');
+        toast('Unable to play this track. Try another result.');
     }
 }
 function pollPlayer() {
@@ -1125,8 +1121,8 @@ function playFrom(list, i) { queue = list.slice(); errStreak = 0; playIndex(i); 
 
 function addByUrl(rawUrl) {
     var id = parseYouTubeId(rawUrl);
-    if (!id) { toast('That does not look like a YouTube or YouTube Music link'); return; }
-    var track = makeTrack(id, 'YouTube video', 'YouTube', 0);
+    if (!id) { toast('Unrecognized media link format'); return; }
+    var track = makeTrack(id, 'Media stream', 'Audio', 0);
     upsertTrack(track);
     queue = [track];
     qi = 0;
@@ -1134,8 +1130,7 @@ function addByUrl(rawUrl) {
     setNow();
     noteRecent(track);
     ensurePlayer(function () { try { player.loadVideoById(id); player.setVolume(volume); } catch (e) {} });
-    toast('Playing your link');
-    // nicer title and artist if YouTube lets us ask (the player fills them in too once it starts)
+    toast('Loading linked track');
     fetchJson('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), 6000).then(function (d) {
         if (!d) return;
         syncTrack({ id: id, title: d.title || track.title, artist: (d.author_name || track.artist).replace(/ - Topic$/, '') });
@@ -1143,7 +1138,6 @@ function addByUrl(rawUrl) {
     }, function () {});
 }
 
-// ---------- Search: no login. YouTube API key (optional) -> Piped -> Invidious ----------
 function fetchJson(url, ms) {
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 7000);
@@ -1153,7 +1147,6 @@ function fetchJson(url, ms) {
         return r.json();
     }, function (e) { clearTimeout(timer); throw e; });
 }
-// resolves with the first promise that succeeds, rejects only if all of them fail
 function firstGood(promises) {
     return new Promise(function (resolve, reject) {
         var left = promises.length, firstErr = null;
@@ -1163,7 +1156,6 @@ function firstGood(promises) {
         });
     });
 }
-// tries a few instances at once, then the next few if every one of them failed
 function waves(bases, fn, size) {
     var i = 0;
     function next() {
@@ -1257,232 +1249,4 @@ function searchInvidious(q) {
 function ytSearch(q) {
     var steps = [];
     if (settings.ytKey) steps.push(searchDataApi);
-    steps.push(searchPiped, searchInvidious);
-    function run(i) {
-        if (i >= steps.length) return Promise.reject(new Error('search is down'));
-        return steps[i](q).catch(function () { return run(i + 1); });
-    }
-    return run(0);
-}
-
-function showPage(pg) {
-    document.querySelectorAll('.am-nav').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-page') === pg); });
-    document.querySelectorAll('.am-page').forEach(function (p) { p.classList.toggle('active', p.id === 'amPage-' + pg); });
-}
-
-function runSearch(q) {
-    var list = $('amSearchList'), tok = ++searchToken;
-    $('amSearchTitle').textContent = 'Search: "' + q + '"';
-    list.textContent = '';
-    list.appendChild(el('div', 'am-empty', 'Searching YouTube Music...'));
-    showPage('search');
-    ytSearch(q).then(function (tracks) {
-        if (tok !== searchToken) return;
-        list.textContent = '';
-        tracks.forEach(function (t, i) { list.appendChild(rowItem(t, tracks, i, false, true)); });
-    }, function () {
-        if (tok !== searchToken) return;
-        list.textContent = '';
-        var ql = q.toLowerCase();
-        var saved = library.concat(recents).filter(function (item, idx, arr) {
-            return arr.findIndex(function (x) { return x.id === item.id; }) === idx;
-        }).filter(function (t) {
-            return (t.title && t.title.toLowerCase().indexOf(ql) !== -1) || (t.artist && t.artist.toLowerCase().indexOf(ql) !== -1);
-        });
-        saved.forEach(function (t, i) { list.appendChild(rowItem(t, saved, i, true)); });
-        list.appendChild(el('div', 'am-empty', 'Search could not reach any free YouTube search service right now. You can paste a YouTube or YouTube Music link in the box above to play it, or add a free YouTube API key in Settings > General to make search reliable.'));
-    });
-}
-
-$('amSearch').addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter') return;
-    e.preventDefault();
-    e.stopPropagation();
-    var v = this.value.trim();
-    if (!v) return;
-    if (/youtube\.com|youtu\.be/i.test(v)) {
-        addByUrl(v);
-        this.value = '';
-    } else {
-        runSearch(v);
-    }
-});
-document.querySelectorAll('.am-nav').forEach(function (n) {
-    n.addEventListener('click', function () { showPage(n.getAttribute('data-page')); });
-});
-$('amPlay').addEventListener('click', function () {
-    if (!player || !ytReady || qi < 0) { if (library.length) playFrom(library, 0); else toast('Search for a song first'); return; }
-    try { if (player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo(); } catch (e) {}
-});
-$('amNext').addEventListener('click', function () { playIndex(qi + 1); });
-$('amPrev').addEventListener('click', function () { if (curMs > 3000 && player && ytReady) { try { player.seekTo(0, true); } catch (e) {} } else playIndex(qi - 1); });
-$('amSeek').addEventListener('input', function () { seeking = true; var dur = (queue[qi] && queue[qi].dur) || 0; $('amCur').textContent = fmt((this.value / 1000) * dur); });
-$('amSeek').addEventListener('change', function () { var dur = (queue[qi] && queue[qi].dur) || 0; if (player && ytReady && dur) { try { player.seekTo(((this.value / 1000) * dur) / 1000, true); } catch (e) {} } seeking = false; });
-$('amVol').addEventListener('input', function () { volume = +this.value; if (player && ytReady) { try { player.setVolume(volume); } catch (e) {} } });
-$('amExt').addEventListener('click', function () {
-    var t = queue[qi];
-    if (!t) { toast('Play a song first'); return; }
-    // music.youtube.com refuses to load inside another page, so the in-page browser gets the embeddable version
-    if ($('inPageToggle').checked) openInBrowser('https://www.youtube.com/embed/' + t.id);
-    else window.open(t.url, '_blank', 'noopener');
-});
-$('amOpenSC').addEventListener('click', function () { $('amSearch').focus(); });
-renderAll();
-
-// Ripple on click
-var RIP = '.shortcut-card, .game-card, .task-btn, .b-btn, .close-settings-btn, .cloak-option, .theme-option, .track, .sidebar-tab, .b-tab, .request-url';
-document.addEventListener('click', function (e) {
-    var t = e.target.closest ? e.target.closest(RIP) : null;
-    if (!t) return;
-    var r = t.getBoundingClientRect(), k = (t.offsetWidth ? r.width / t.offsetWidth : 1) || 1;
-    var d = el('span', 'ripple');
-    d.style.left = ((e.clientX - r.left) / k) + 'px';
-    d.style.top = ((e.clientY - r.top) / k) + 'px';
-    t.appendChild(d);
-    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 650);
-});
-
-// Clock parallax
-var pRaf = false, pX = 0, pY = 0;
-dash.addEventListener('mousemove', function (e) {
-    pX = (e.clientX / window.innerWidth - 0.5) * 2;
-    pY = (e.clientY / window.innerHeight - 0.5) * 2;
-    if (pRaf) return;
-    pRaf = true;
-    requestAnimationFrame(function () {
-        pRaf = false;
-        var c = document.querySelector('.clock-container');
-        c.style.setProperty('--mx', pX.toFixed(3));
-        c.style.setProperty('--my', pY.toFixed(3));
-    });
-});
-
-// Keyboard shortcuts
-document.addEventListener('keydown', function (e) {
-    var tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-    if (e.key === '/' && tag !== 'input') { e.preventDefault(); $('topSearch').focus(); }
-    if (e.key === 'Escape') {
-        if (reqPopup.classList.contains('open')) reqPopup.classList.remove('open');
-        else overlay.classList.remove('open');
-    }
-});
-
-// Tab Cloaking
-function applyCloak() {
-    var t = cloakTitle();
-    settings.cloakIdx = cloakIdx; settings.customTitle = customTitle; saveSettings();
-    try { document.getElementById('svgTitle').textContent = t; } catch (e) {}
-    try { document.title = t; } catch (e) {}
-    try {
-        var fav = document.getElementById('cloakFavicon');
-        if (fav) { fav.setAttribute('href', CLOAKS[cloakIdx].icon); fav.setAttribute('type', 'image/svg+xml'); }
-    } catch (e) {}
-    var st = document.getElementById('cloakStatus');
-    if (st) st.textContent = 'This tab will show as "' + t + '"';
-}
-var cloakOpts = document.querySelectorAll('.cloak-option');
-cloakOpts.forEach(function (o) {
-    o.addEventListener('click', function () {
-        cloakIdx = parseInt(this.getAttribute('data-cloak'), 10);
-        cloakOpts.forEach(function (x) { x.classList.remove('active'); });
-        this.classList.add('active');
-        applyCloak();
-    });
-});
-document.getElementById('cloakTitle').addEventListener('input', function (e) {
-    customTitle = e.target.value.trim();
-    applyCloak();
-});
-applyCloak();
-
-CLOAKS.forEach(function (c, i) { var el = document.getElementById('cloakIcon' + i); if (el) el.src = c.icon; });
-
-var reqPopup = document.getElementById('requestPopup');
-document.getElementById('requestBtn').addEventListener('click', function (e) {
-    e.stopPropagation();
-    document.getElementById('requestCard').style.background = THEMES[current];
-    var btn = this;
-    btn.classList.remove('tap'); void btn.offsetWidth; btn.classList.add('tap');
-    reqPopup.classList.add('open');
-});
-document.getElementById('requestClose').addEventListener('click', function () { reqPopup.classList.remove('open'); });
-reqPopup.addEventListener('click', function (e) { if (e.target === reqPopup) reqPopup.classList.remove('open'); });
-
-// Settings
-function customGradient() { return 'linear-gradient(135deg, ' + settings.c1 + ' 0%, ' + settings.c2 + ' 100%)'; }
-function setCustomVars() { var r = document.documentElement.style; r.setProperty('--cc1', settings.c1); r.setProperty('--cc2', settings.c2); }
-function applyLooks() {
-    $('app').classList.toggle('no-anim', !settings.anim);
-    $('app').classList.toggle('hide-labels', !settings.labels);
-}
-function bindSwitch(id, key, after) {
-    var e = $(id);
-    e.checked = !!settings[key];
-    e.addEventListener('change', function () { settings[key] = e.checked; saveSettings(); if (after) after(); });
-}
-THEMES[8] = customGradient();
-setCustomVars();
-if (settings.theme >= 0 && settings.theme < THEMES.length) { current = settings.theme; dash.style.background = THEMES[current]; }
-$('brandName').textContent = settings.name;
-window.uiMult = settings.ui / 100;
-fitApp();
-applyLooks();
-updateClock();
-
-$('c1').value = settings.c1;
-$('c2').value = settings.c2;
-['c1', 'c2'].forEach(function (id) {
-    $(id).addEventListener('input', function () {
-        settings[id] = this.value;
-        saveSettings();
-        THEMES[8] = customGradient();
-        setCustomVars();
-        if (current === 8) dash.style.background = THEMES[8]; else setTheme(8);
-    });
-});
-$('uiSize').value = settings.ui;
-$('uiVal').textContent = settings.ui + '%';
-$('uiSize').addEventListener('input', function () { $('uiVal').textContent = this.value + '%'; });
-$('uiSize').addEventListener('change', function () { settings.ui = +this.value; saveSettings(); window.uiMult = settings.ui / 100; fitApp(); });
-bindSwitch('animToggle', 'anim', applyLooks);
-bindSwitch('labelToggle', 'labels', applyLooks);
-
-$('nameInput').value = settings.name;
-$('nameInput').addEventListener('input', function () { settings.name = this.value; $('brandName').textContent = this.value; saveSettings(); });
-$('engineSel').value = settings.engine;
-$('engineSel').addEventListener('change', function () { settings.engine = this.value; saveSettings(); });
-bindSwitch('is24', 'is24', updateClock);
-bindSwitch('secs', 'secs', updateClock);
-bindSwitch('antiClose', 'antiClose');
-$('ytKeyInput').value = settings.ytKey || '';
-$('ytKeyInput').addEventListener('input', function () { settings.ytKey = this.value.trim(); saveSettings(); });
-// Anti-close: the browser shows its own "Leave site?" box when this tab is closed, refreshed or sent somewhere else
-window.addEventListener('beforeunload', function (e) {
-    if (!settings.antiClose) return;
-    e.preventDefault();
-    e.returnValue = '';
-    return '';
-});
-function setInPage(v) { settings.inPage = v; $('inPageToggle').checked = v; $('inPageSet').checked = v; saveSettings(); }
-setInPage(settings.inPage);
-$('inPageToggle').addEventListener('change', function () { setInPage(this.checked); });
-$('inPageSet').addEventListener('change', function () { setInPage(this.checked); });
-var resetTimer = null;
-$('resetBtn').addEventListener('click', function () {
-    var b = this;
-    if (b.textContent === 'Reset') {
-        b.textContent = 'Click again to confirm';
-        resetTimer = setTimeout(function () { b.textContent = 'Reset'; }, 3000);
-        return;
-    }
-    clearTimeout(resetTimer);
-    try { localStorage.removeItem(SETTINGS_KEY); } catch (e) {}
-    location.reload();
-});
-cloakOpts.forEach(function (o, i) { o.classList.toggle('active', i === cloakIdx); });
-$('cloakTitle').value = customTitle;
-
-markActive(current);
-</script>
-</body>
-</html>
+    steps
